@@ -862,7 +862,7 @@ const VARIANTS = { // #219: every variant draws the fixed choices (#221 C's 1.5x
   C: { label: "C (In the boat: the walker waits in the tied boat)", short: "in the boat", zs: 1.5, redraw: true },
 };
 const VKEYS = Object.keys(VARIANTS);
-let VARIANT = (new URLSearchParams(location.search).get("variant") || "A").toUpperCase(); if (!VARIANTS[VARIANT]) VARIANT = "A"; // #219: A (on the grass) by default
+let VARIANT = (new URLSearchParams(location.search).get("variant") || "B").toUpperCase(); if (!VARIANTS[VARIANT]) VARIANT = "A"; // #219: B (at the table) by default, the founder's pick
 let ZS = 1, RD = true, DET = false, DET2 = false; // set by applyVariant: the art scale, redrawn or not, C's extra detail, and D's further level
 const sm = (v) => Math.round(v * ZS); // an art length at this variant's scale
 const LIT = (() => { const v = [-.58, -.64, .5], n = Math.hypot(...v); return v.map((a) => a / n); })(); // the light: from the upper left, a little toward us
