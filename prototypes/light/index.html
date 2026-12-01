@@ -269,7 +269,7 @@ const EXPLICIT = {
   paint: [[.30, .09, 262], [.38, .10, 260], [.50, .18, 28], [.58, .18, 30]], // the boat's paint: navy, then a true red
   fur: [[.74, .13, 55], [.64, .15, 45], [.48, .12, 38], [.66, .07, 62], [.54, .07, 55], [.40, .05, 50], [.96, .01, 90], [.86, .03, 80], // home's details (#86): fox, deer, white, cream,
     [.26, .02, 60], [.74, .015, 240], [.56, .02, 245], [.48, .10, 160], [.56, .06, 60], [.80, .14, 85], [.84, .05, 95], [.68, .05, 90]], // near-black, heron greys, drake green, duck brown, beak, tent canvas
-  skin: [[.89, .045, 65], [.80, .06, 55], [.80, .07, 60], [.70, .08, 50], [.68, .08, 55], [.58, .08, 45], [.55, .08, 50], [.46, .07, 42], [.43, .06, 45], [.34, .05, 40], [.27, .03, 40], [.40, .05, 50], [.90, .012, 235], [.34, .03, 250]], // #213: the heron's lit edge and outline
+  skin: [[.89, .045, 65], [.80, .06, 55], [.80, .07, 60], [.70, .08, 50], [.68, .08, 55], [.58, .08, 45], [.55, .08, 50], [.46, .07, 42], [.43, .06, 45], [.34, .05, 40], [.27, .03, 40], [.40, .05, 50], [.95, .008, 225], [.42, .035, 245], [.31, .04, 250]], // #213: the heron in values the rock never reaches: a pale neck and head, a dark slate back in two steps
 };
 const R = Object.fromEntries(RAMPS.map((n, i) => [n, i]));
 const PAL = { steps: 12, sky: 16, chroma: 1, hue: 1 };
@@ -308,7 +308,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 function stepsFor(name) {
   switch (name) {
     case "sky": return PAL.sky; case "glint": return 4; case "light": return 3; case "mist": return 2; case "stone": return 8;
-    case "far": return PAL.steps - 2; case "trunk": return 4; case "coat": return 15; case "skin": return 14; case "paint": return 4; case "fur": return 16; default: return PAL.steps;
+    case "far": return PAL.steps - 2; case "trunk": return 4; case "coat": return 15; case "skin": return 15; case "paint": return 4; case "fur": return 16; default: return PAL.steps;
   }
 }
 const N = RAMPS.map(stepsFor);
@@ -863,7 +863,7 @@ const VARIANTS = { // #213: every variant draws #210's world (the redraw, 1.5x c
   C: { label: "C (in-palette, plus a smooth sky glow)", short: "palette + sky glow", zs: 1.5, redraw: true },
 };
 const VKEYS = Object.keys(VARIANTS);
-let VARIANT = (new URLSearchParams(location.search).get("variant") || "A").toUpperCase(); if (!VARIANTS[VARIANT]) VARIANT = "A"; // #210: D (both) by default
+let VARIANT = (new URLSearchParams(location.search).get("variant") || "B").toUpperCase(); if (!VARIANTS[VARIANT]) VARIANT = "B"; // round 2: B (the smooth pass) won // #210: D (both) by default
 let ZS = 1, RD = true, DET = false, DET2 = false; // set by applyVariant: the art scale, redrawn or not, C's extra detail, and D's further level
 const sm = (v) => Math.round(v * ZS); // an art length at this variant's scale
 const LIT = (() => { const v = [-.58, -.64, .5], n = Math.hypot(...v); return v.map((a) => a / n); })(); // the light: from the upper left, a little toward us
@@ -1970,19 +1970,19 @@ const WELCOME = [ // from prototypes/shoreline-guide, verbatim
   { cap: "Keep a Recap", head: "And keep what you saw.", body: "It's kept on your device, just for you." },
   { cap: "", head: "No judging, ever.", body: "It won't tell you what's right or wrong, or what you should think. It offers a way to examine your own thoughts, and the looking is yours." },
 ];
-const BLURB = "Throwaway prototype for #213. How is light made? A keeps light in the palette (raised steps, dithered edges); B draws a smooth light pass over the indexed frame; C is A with a smooth glow in the sky only. It opens on Path step 3, the crag with its heron. Panel → Life contrast compares the heron with its new outline and lit edge against as before.";
+const BLURB = "Throwaway prototype for #213. How is light made? A keeps light in the palette (raised steps, dithered edges); B draws a smooth light pass over the indexed frame; C is A with a smooth glow in the sky only. It opens on Path step 3, the crag with its heron. Round 2: B is the default. Panel → Life contrast sets the heron apart without an outline: by value alone, or by value plus a soft shadow from the light pass.";
 const JUDGE = [
   "<b>A, B, C on step 3</b> (the crag) in spring, then autumn: which gives the world a direction? Which reads as pixel art, and which as something laid over it?",
   "<b>Panes on, reading:</b> does any light pull the eye off the words, or muddy the frost?",
   "<b>Still water and Help</b> (Motion → Still water): A and C swap rows as today; B's pass is only weakened. Is B worth a pass per row?",
-  "<b>The heron</b> (Life contrast): with the outline and lit edge, is it noticeable without reading as cute or as a reward?",
+  "<b>The heron</b> (Life contrast): by value, or value + shadow: does it stand off the rock now, without reading as cute or as a reward?",
 ];
 const WEL = ["w1", "w2", "w3", "w4", "w5", "w6"], STEPS = 4; // the Path is fixed at four steps; the fifth islet is where it ends
 const isWel = (b) => WEL.includes(b);
 
 // ================= state =================
 const narrow = () => matchMedia("(max-width: 820px)").matches;
-const st = { beat: "p3", contrast: "sheet", lifeSize: "floor", device: "p8", season: matchMedia("(prefers-color-scheme: dark)").matches ? "autumn" : "spring", reduce: matchMedia("(prefers-reduced-motion: reduce)").matches, still: false, reading: "auto",
+const st = { beat: "p3", contrast: "shadow", lifeSize: "floor", device: "p8", season: matchMedia("(prefers-color-scheme: dark)").matches ? "autumn" : "spring", reduce: matchMedia("(prefers-reduced-motion: reduce)").matches, still: false, reading: "auto",
   seed: 1, path: 1, size: "M", latency: 3, finishPan: 5, cues: "big", figure: "woman", coat: "rose", skin: 2, bd: "B", reach: 0, done: 0, begun: false, walked: false, finished: false,
   picks: [], only: "", count: "1-2", typed: {}, sent: {}, waterline: "one", dragonfly: "far", focus: "dim", sky: "low", evening: "moon", awater: "lighter" };
 try { Object.assign(st, JSON.parse(localStorage.getItem("light") || "{}")); } catch {}
@@ -2607,7 +2607,7 @@ function lifeSprites(v, cam) { // the dynamic life for this view: travellers (vi
       continue; }
     if (inst.kind === "heron") { const K = st.lifeSize === "floor" ? .75 : .62;
       const ev = due(c, () => ({ t0: t, end: t + 1.2 }));
-      let px = mirror(withK(K, heronPx)); if (st.contrast !== "before") px = contrastPx(px);
+      let px = mirror(withK(K, heronPx)); if (st.contrast !== "before") px = valuePx(px, K);
       if (ev) { const e = t - ev.t0, dip = Math.round(Math.sin(clamp(e / 1.2, 0, 1) * Math.PI) * 9 * K); px = px.map(([x, y, cc]) => (y < -24 * K ? [x - Math.round(dip * .6), y + dip, cc] : [x, y, cc])); if (e > .45) ripplesAt(inst.x - Math.round(7 * K), WY + 3, (e - .45) / .75, .8, out); }
       out.push({ x: inst.x, y: inst.y, px, refl: true }); continue; }
   }
@@ -2620,14 +2620,22 @@ function lifeSprites(v, cam) { // the dynamic life for this view: travellers (vi
 //    toward the lower right, soft shafts anchored to the world, and a smooth glow round the sky body. Off the Normal row it is weaker:
 //    the real thing would need its own version per row (Still water, Step-out, Guide), which is the cost this variant shows.
 // C: A's index light, with the sky body's dithered glow replaced by a smooth glow on sky pixels only.
-const HERON_LIT = () => code(R.skin, 12), HERON_DK = () => code(R.skin, 13);
-function contrastPx(px) { // #213 Q6: the islet life's contrast: a full outline in its own darkest step, a 1-px lit edge on its upper left
-  const m = new Map(px.map(([x, y, c]) => [x + "," + y, c])), has = (x, y) => m.has(x + "," + y), body = new Set(FUR.heron), out = [];
-  for (const [x, y, c] of px) out.push([x, y, body.has(c) && (!has(x - 1, y) || !has(x, y - 1)) ? HERON_LIT() : c]);
-  for (const [x, y] of px) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + dx, Y = y + dy; if (!has(X, Y)) { m.set(X + "," + Y, 1); out.push([X, Y, HERON_DK()]); } }
-  return out;
+const HERON_PALE = () => code(R.skin, 12), HERON_BACK = () => code(R.skin, 13), HERON_BACK_DK = () => code(R.skin, 14);
+const isHeronCode = (c) => !(c & 16) && c >> 5 === R.skin && (c & 15) >= 12;
+function valuePx(px, K) { // #213 round 2: no outline. The heron is set apart by value: a pale neck and head over a dark slate back, both outside the rock's greys
+  const neck = -24 * K, lo = FUR.heron[2];
+  return px.map(([x, y, c]) => [x, y, !FUR.heron.includes(c) ? c : y < neck ? HERON_PALE() : c === lo ? HERON_BACK_DK() : HERON_BACK()]);
+}
+function contactShadow(out, buf, vw, vh) { // #213 round 2: shading, not lines: a soft shadow the light pass drops down and right of the heron onto what is behind it
+  const sh = new Float32Array(vw * vh), R2 = 4;
+  for (let y = 0; y < vh; y++) for (let x = 0; x < vw; x++) { if (!isHeronCode(buf[y * vw + x])) continue;
+    for (let dy = -R2; dy <= R2; dy++) for (let dx = -R2; dx <= R2; dx++) { const X = x + dx + 2, Y = y + dy + 1; if (X < 0 || Y < 0 || X >= vw || Y >= vh) continue;
+      const d = Math.hypot(dx, dy) / (R2 + .5); if (d < 1) sh[Y * vw + X] = Math.max(sh[Y * vw + X], (1 - d) ** 1.5); } }
+  for (let i = 0; i < sh.length; i++) { if (!sh[i] || isHeronCode(buf[i])) continue; const m = 1 - .38 * sh[i], u = out[i];
+    out[i] = (255 << 24 | Math.round((u >>> 16 & 255) * m) << 16 | Math.round((u >>> 8 & 255) * m) << 8 | Math.round((u & 255) * m)) >>> 0; }
 }
 function lightPass(out, buf, vw, vh, cam, sea) {
+  if (st.contrast === "shadow") contactShadow(out, buf, vw, vh);
   if (VARIANT === "A") return;
   const wl = WY - cam.y, B = skyBody(sea), bx = Math.round(vw * BODY_X), by = B ? Math.round(Math.max(B.r + 70, wl - B.up)) : 0;
   const spring = sea === "spring", warm = spring ? [255, 234, 190] : [200, 210, 255], k = rowName() === "normal" ? 1 : .4;
@@ -3144,7 +3152,7 @@ function renderPanel() {
     rowEl("Reading mode", [["auto", "Auto", "72% frost"], ["off", "Off", "full speed, 55%"]].map(([k, l, sub]) => pchip(l, st.reading === k, () => set("reading", k), sub))),
     rowEl("While reading", [["half", "Half speed", "today's rule"], ["words", "Stop under the words", "the panes + 8 art px"], ["column", "Stop in the column", "the panes' width, full height"]].map(([k, l, sub]) => pchip(l, RM() === k, () => set("rmode", k), sub))),
     rowEl("Light", VKEYS.map((k) => pchip(k, VARIANT === k, () => switchVariant(k), VARIANTS[k].short))),
-    rowEl("Life contrast", [["sheet", "The sheet", "outline + lit edge"], ["before", "As before"]].map(([k, l, sub]) => pchip(l, st.contrast === k, () => set("contrast", k), sub))),
+    rowEl("Life contrast", [["value", "By value", "pale neck, dark back"], ["shadow", "Value + shadow", "the pass drops a soft shadow"], ["before", "As before"]].map(([k, l, sub]) => pchip(l, st.contrast === k, () => set("contrast", k), sub))),
     rowEl("Life's pace", [pchip("True", !st.often, () => set("often", false), "the means in the readout"), pchip("Often (demo ×6)", !!st.often, () => set("often", true), "not the real pace")]),
     rowEl("Creature size", [pchip("Far (small)", st.lifeSize !== "floor", () => set("lifeSize", "far"), "below the 20 px floor"), pchip("Sheet floor", st.lifeSize === "floor", () => set("lifeSize", "floor"), "20 px on the long side")]),
     rowEl("Show one now", ["birds", "sail", "fish", "frog", "gulls", "heron"].filter(HAS).map((k) => pchip(LIFE_INFO[k].name, false, () => { const c = clk(k, LIFE_INFO[k].mean); c.ev = null; c.next = c.t; }))));
