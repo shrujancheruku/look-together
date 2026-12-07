@@ -241,6 +241,7 @@
   .ov.into .above, .ov.into .top { animation: inUp .42s steps(6) both; }
   .ov.into .col, .ov.into .bbar { animation: inDown .42s steps(6) both; }
   .ov.into .bpane.l { animation: inL .42s steps(6) both; } .ov.into .bpane.r { animation: inR .42s steps(6) both; }
+  .ov.wait > * { visibility: hidden; } /* round 2: B holds every word back until the room is drawn and has been seen */
   .ov.out .above, .ov.out .top { animation: outUp .42s steps(6) forwards; }
   .ov.out .col, .ov.out .bbar { animation: outDown .42s steps(6) forwards; }
   .ov.out .bpane.l { animation: outL .42s steps(6) forwards; } .ov.out .bpane.r { animation: outR .42s steps(6) forwards; }
@@ -3037,7 +3038,7 @@ function decoHTML(v) {
 function rectsArt(v, sel) { // DOM boxes → art-pixel rects in the view, clipped by their column
   const dr = v.dev.getBoundingClientRect(), k = v.s * v.sc.k / v.d.dpr, out = [];
   for (const el of v.dev.querySelectorAll(sel)) {
-    if (el.closest(".sheet")) continue;
+    if (el.closest(".sheet") || el.closest(".ov.wait")) continue; // round 2: B's waiting words have no frost either
     let r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) continue;
     let x0 = r.left, y0 = r.top, x1 = r.right, y1 = r.bottom;
     for (const clipSel of [".col", ".above", ".stack"]) { const cl = el.parentElement && el.parentElement.closest(clipSel); if (cl) { const c = cl.getBoundingClientRect(); x0 = Math.max(x0, c.left); x1 = Math.min(x1, c.right); y0 = Math.max(y0, c.top); y1 = Math.min(y1, c.bottom); } }
@@ -3196,6 +3197,7 @@ function setScreen(v, beat, animate, dir = "") {
   v.move = { from, to, t0: performance.now(), dur: style === "pan" ? dur * 1000 : st.still ? 1 : 700, style, token,
     toInside: style !== "pan" && BHV === "B" && beat === "boathouse", fromInside: style !== "pan" && BHV === "B" && prevBeat === "boathouse" && wasIn }; // #226: Reduce Motion dissolves straight into, or out of, the room
   v.deco.innerHTML = ""; v.ov.style.visibility = "hidden";
+  if (BHV === "B" && beat === "boathouse") v.ov.classList.add("wait"); // round 2: no Settings words on the walk in, nor on Reduce Motion's dissolve: Reduce Motion and Still water too: the room first, then the words
 }
 const ease = (t) => .5 - .5 * Math.cos(Math.PI * t);
 const camP = (mv, p) => { const P = mv.token && mv.token.plan; return P ? clamp((p * P.total - P.camA) / (P.camB - P.camA), 0, 1) : p; }; // #219: the camera holds while the walker gets in or out of the boat (a timing note for #208)
@@ -3225,11 +3227,11 @@ function frame(nowMs) {
         if (homeAgain) bloomPending = false;
         if (springHold) { springHold = false; if (st.season !== "spring") { seasonFx = { from: "spring", t0: now() }; } } // landed home: now the season dissolves
         if (mv.fromInside) v.bhs = "out";
-        if (v.beat === "boathouse") { if (mv.toInside || (mv.style !== "pan" && BHV !== "B")) v.bhs = "in"; else if (mv.style === "pan") { v.bhfx = { t0: now(), dir: 1, then: null }; setTimeout(() => v.ov.classList.remove("into"), 700); } } // #226: arrived at the door
+        if (v.beat === "boathouse") { if (mv.toInside || (mv.style !== "pan" && BHV !== "B")) v.bhs = "in"; else if (mv.style === "pan") { v.bhfx = { t0: now(), dir: 1, then: BHV === "B" ? bhReveal : null }; if (BHV !== "B") setTimeout(() => v.ov.classList.remove("into"), 700); } if (mv.toInside) setTimeout(() => bhReveal(v), 0); } // #226: arrived at the door; round 2: B's words wait for the room
         v.move = null; v.lastMove = mv; v.arrived = now(); v.cam = { x: wrapNear(mv.to.x, 0), y: mv.to.y }; cam = mv.to; mix = null;
         v.ovOld.innerHTML = ""; v.ov.style.cssText = ""; v.ovOld.style.cssText = ""; v.deco.innerHTML = decoHTML(v); show(v, overlay(v, v.beat, v.cam), true);
         if (homeAgain) v.ov.classList.add("fresh");
-        if (v.beat === "boathouse" && mv.style === "pan") v.ov.classList.add("into"); // #226: the panels travel in
+        if (v.beat === "boathouse" && (mv.style === "pan" || mv.toInside)) v.ov.classList.add(BHV === "B" ? "wait" : "into"); // #226: the panels travel in; round 2: in B they wait (bhReveal)
       }
     }
     if (v.pending && !v.move && !helpOpen && now() >= replyAt[v.beat]) { // the reply lands (held while Help is open): the words fade in
@@ -3325,6 +3327,14 @@ function bhOpen(v) {
   const fx = v.bhfx;
   if (fx) { const e = clamp((now() - fx.t0) / .7, 0, 1); return fx.dir > 0 ? q8(e) : 1 - Math.floor(e * 8) / 8; }
   return v.bhs === "in" ? 1 : 0;
+}
+// round 2 (the founder's read): in B nothing is on screen until the room is drawn and has been looked at for LOOK s (?look=, default 1.2);
+// then the panels travel in. The title waits too, so the change of scene is the only thing happening.
+const LOOK = (() => { const q = parseFloat(new URLSearchParams(location.search).get("look")); return isFinite(q) && q >= 0 ? q : 1.2; })();
+function bhReveal(v) {
+  v.ov.classList.add("wait"); const at = now();
+  setTimeout(() => { if (st.beat !== "boathouse" || v.leaving || v.move || !v.ov.classList.contains("wait")) return;
+    v.ov.classList.remove("wait"); v.ov.classList.add("into"); setTimeout(() => v.ov.classList.remove("into"), 700); }, LOOK * 1000);
 }
 const bhRoomNow = (v) => BHV === "B" && !v.move && bhOpen(v) >= .5;
 let curV = null; // the view whose overlay is being built (the frames need its size)
