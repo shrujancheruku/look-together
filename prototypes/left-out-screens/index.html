@@ -3012,16 +3012,16 @@ function homeFrame(c) { // the boat is the way in; once today's Inquiry is used,
 // ---- #227: the Step-out. The camera holds where it is; the palette dissolves to the Step-out row; the world is frozen (motion "still"); the words hang from the top. ----
 const RISKS = { self: "It sounds like you may be thinking about hurting yourself.", others: "It sounds like you may be thinking about hurting someone.", from_others: "It sounds like someone may be hurting you.", none: "Something you wrote is more than we can help with here." }; // DRAFT: one sentence per risk, or one general sentence when none is known (the sheet leaves the sentences to #61)
 const STEPOUT_FIXED = "Look Together is an AI, not a person, and it isn't a crisis service. You deserve to talk with someone who can help, and the people at these numbers can, right now."; // #61's fixed wording (legal review pending)
-const CONTACTS_UK = [["Samaritans", "116 123", "Free, any time"], ["NHS", "111", "Urgent help that isn't an emergency"], ["Emergency services", "999", "If someone is in danger now"]];
+const CONTACTS_UK = [["Samaritans", "116 123", "free, any time"], ["NHS", "111", "urgent help that isn't an emergency"], ["Emergency services", "999", "if someone is in danger now"]]; // the United Kingdom's; one line each, the note in the row's label
 function stepOutFrame(c, beat) {
   return hang(c, Gp("wpane", P_("q srt", RISKS[stepOut.risk] || RISKS.none) + P_("rd srt", STEPOUT_FIXED))
-    + Gp("grp", P_("cap", "In the United Kingdom") + CONTACTS_UK.map(([n, num, sub]) => sRow(n, num, "noop", sub)).join("") + sRow("Change country", "›", "noop")), beat)
-    + bottomBar(c, `<span style="flex:1"></span>${pill("Start a new Inquiry ›", "newinq")}`);
+    + Gp("grp tight", CONTACTS_UK.map(([n, num, sub]) => sRow(n, num, "noop").replace('data-go="noop"', `data-go="noop" aria-label="${n}, ${num}, ${sub}"`)).join("")), beat)
+    + bottomBar(c, `${pill("Change country ›", "noop")}<span style="flex:1"></span>${pill("Start a new Inquiry ›", "newinq")}`); // the two lower controls sit lowest, where the thumb is
 }
 function enterStepOut(risk) { // the turn's step_out has landed: here it is the panel's, or a jump's
   if (stepOut) return; const f = rowName(); helpOpen = false;
   stepOut = { beat: st.beat, risk: risk || st.risk }; if (f !== rowName()) palFx = { from: f, t0: now() };
-  for (const v of views) { v.pending = false; show(v, overlay(v, v.beat, v.cam), true); } // the Path's panes fade out under the new words
+  for (const v of views) { v.pending = false; v.shownAt = now(); show(v, overlay(v, v.beat, v.cam), true); v.ov.classList.add("fresh"); } // the Path's panes fade out under the new words, which fade in
   renderStats(); renderPanel();
 }
 function leaveStepOut(toNew) { // a new Inquiry can start at once: home, nothing carried
@@ -3083,7 +3083,7 @@ function grow(ta) { // the composer grows with the text, up to ~40% of the scree
   v.lastKey = ""; // the frost is drawn from the DOM rects: repaint
 }
 function show(v, html, fadeGone = false) { const id = (e) => `${[...e.classList].filter((c) => c !== "nw").join(" ")}|${e.getAttribute("style") || ""}|${e.textContent}`, had = new Set([...v.ov.querySelectorAll("[data-g]")].map(id)), prev = v.ov.innerHTML; v.html = html; v.ov.innerHTML = html; const keep = new Set([...v.ov.querySelectorAll("[data-g]")].map(id));
-  if (fadeGone && !v.move && [...had].some((k) => !keep.has(k))) { v.ovOld.innerHTML = prev; v.ovOld.style.cssText = ""; for (const e of [...v.ovOld.querySelectorAll("[data-g]")]) if (keep.has(id(e))) e.remove(); else e.classList.add("gone"); v.ovOld.querySelectorAll(":scope > :not([data-g]):not(:has([data-g].gone))").forEach((e) => e.remove()); } // round 2: a pane the reply replaces in place fades out under the new words rather than blinking out
+  if (fadeGone && !v.move && [...had].some((k) => !keep.has(k))) { v.ovOld.innerHTML = prev; v.ovOld.style.cssText = ""; for (const e of [...v.ovOld.querySelectorAll("[data-g]")]) if (keep.has(id(e))) e.remove(); else e.classList.add("gone"); v.ovOld.querySelectorAll(":scope > :not([data-g]):not(:has([data-g].gone))").forEach((e) => e.remove()); setTimeout(() => { v.ovOld.querySelectorAll(".gone").forEach((e) => e.remove()); v.lastKey = ""; }, 520); } // round 2: a pane the reply replaces in place fades out under the new words rather than blinking out (#227: and is cleared once it has)
   for (const e of v.ov.querySelectorAll("[data-g]")) if (!had.has(id(e))) e.classList.add("nw"); /* round 2: what is already in view, unchanged, is not faded in again */ for (const ta of v.ov.querySelectorAll("textarea")) grow(ta); v.lastKey = ""; }
 
 // ================= views and painting =================
@@ -3125,7 +3125,8 @@ function rectsArt(v, sel) { // DOM boxes → art-pixel rects in the view, clippe
     let r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) continue;
     let x0 = r.left, y0 = r.top, x1 = r.right, y1 = r.bottom;
     for (const clipSel of [".col", ".above", ".stack"]) { const cl = el.parentElement && el.parentElement.closest(clipSel); if (cl) { const c = cl.getBoundingClientRect(); x0 = Math.max(x0, c.left); x1 = Math.min(x1, c.right); y0 = Math.max(y0, c.top); y1 = Math.min(y1, c.bottom); } }
-    const a = { x0: Math.max(0, Math.floor((x0 - dr.left) / k)), y0: Math.max(0, Math.floor((y0 - dr.top) / k)), x1: Math.min(v.sc.vw, Math.ceil((x1 - dr.left) / k)), y1: Math.min(v.sc.vh, Math.ceil((y1 - dr.top) / k)), el };
+    const op = el.closest(".gone") ? +getComputedStyle(el).opacity : 1; if (op < .04) continue; // #227: a pane fading out is frosted as faintly as it is drawn
+    const a = { op, x0: Math.max(0, Math.floor((x0 - dr.left) / k)), y0: Math.max(0, Math.floor((y0 - dr.top) / k)), x1: Math.min(v.sc.vw, Math.ceil((x1 - dr.left) / k)), y1: Math.min(v.sc.vh, Math.ceil((y1 - dr.top) / k)), el };
     if (a.x1 - a.x0 > 2 && a.y1 - a.y0 > 2) out.push(a);
   }
   return out;
@@ -3223,7 +3224,7 @@ function paint(v, cam, mix) {
   }
   if (v.shown !== shown) { v.shown = shown; v.dev.className = "dev " + shown; } // the words' ink and the frost's tint swap at the dissolve's midpoint
   const src = pix.slice(), wlArt = bhRoomNow(v) ? vh + 1000 : WY - cam.y;
-  for (const r of panes) { frost(pix, vw, r, wlArt, READING(v.beat) ? .72 : .55, shown); notch(pix, vw, r, src); }
+  for (const r of panes) { frost(pix, vw, r, wlArt, (READING(v.beat) ? .72 : .55) * r.op, shown); notch(pix, vw, r, src); }
   v.ctx.putImageData(v.img, 0, 0);
   paintCount++;
 }
