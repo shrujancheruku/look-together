@@ -172,6 +172,7 @@
   .wait { position: absolute; left: 16px; right: 16px; max-width: 34em; margin-inline: auto; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .above.skytop { justify-content: flex-start; }
+  .above.wpair { flex-direction: row; align-items: flex-start; gap: 16px; } .wc { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; } .row.now .rd { font-weight: 600; } /* #227 wide web: Probes | Path, two columns above the walker */
   .above.scroll { justify-content: flex-start; overflow-y: auto; scrollbar-width: none; } .above.scroll::-webkit-scrollbar { display: none; } /* the welcome's words hang from the top of the sky, so the bank and the lily stay in view */
   /* the canvas sits under every DOM pane, so a note over other words carries its own backing in the frost's colour, notched like the frost */
   .note { z-index: 5; clip-path: polygon(2px 0, calc(100% - 2px) 0, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 0 calc(100% - 2px), 0 2px); }
@@ -2895,7 +2896,7 @@ function realDevice() { // the screen this page is on, drawn at scale 1
 }
 const PHONE_CSS_PER_ART = 1.25, REF_H = 656;
 function scaleFor(d, g) {
-  let k = d.cls === "phone" ? Math.max(1, Math.round(d.w / 320)) : Math.max(1, Math.ceil(d.dpr * PHONE_CSS_PER_ART - 1e-6));
+  let k = d.cls === "phone" ? Math.max(1, Math.round(d.w / 320)) : Math.max(1, Math.ceil(d.dpr * (d.web ? +st.webscale || 1.5 : PHONE_CSS_PER_ART) - 1e-6)); // #227: on the web, ?webscale= is css px per art px
   while (Math.ceil(d.h / k) > g.H) k++;
   return { k, vw: Math.ceil(d.w / k), vh: Math.ceil(d.h / k) };
 }
@@ -2947,13 +2948,16 @@ const sideNav = (c, beat) => { const y = Math.round(c.H / 2), f = fwdOf(beat);
 const helpBtn = () => Bt("ctl", "Help", "help", `aria-expanded="${helpOpen}"`);
 const PROBLEM_MIN = 96; // css px Your Problem needs: its caption and two lines
 const HANG = 58; // css px under the top bar where every screen's main words start
+function headArt(beat) { // the art y of the resting walker's head (null when there is none)
+  const s = spot(beat); if (!s) return null;
+  return RD ? headY(s) - 3 : s.kind === "sit" ? s.y - walkerH() - 4 : s.kind === "stand" ? walkAt(s.x) - walkerH() - 2 : headY(s) - 5; // #221: the redraw stops 3 art px above its own head
+}
 function headLimit(c, beat) { // round 3: the css y a top-hung pane may reach: just above the walker's head, or the waterline when there's no walker
-  const s = spot(beat); if (!s) return c.wl - 10;
-  const head = RD ? headY(s) - 3 : s.kind === "sit" ? s.y - walkerH() - 4 : s.kind === "stand" ? walkAt(s.x) - walkerH() - 2 : headY(s) - 5; // #221: the redraw stops 3 art px above its own head
+  const head = headArt(beat); if (head == null) return c.wl - 10;
   return Math.min(beat === "recap" ? 1e9 : c.wl - 10, Math.round(c.y(head) - 8)); // the Recap runs on over the water, down to just above the boat
 }
 // round 3: every screen's main words hang from just under the top bar and grow downward; a long pane scrolls rather than reach the walker
-const hang = (c, inner, beat, cls = "") => `<div class="above scroll ${cls}" style="top:${c.top + HANG}px;bottom:${Math.round(c.H - Math.max(c.top + HANG + 60, headLimit(c, beat)))}px">${inner}</div>`;
+const hang = (c, inner, beat, cls = "", style = "") => `<div class="above scroll ${cls}" style="top:${c.top + HANG}px;bottom:${Math.round(c.H - Math.max(c.top + HANG + 60, headLimit(c, beat)))}px;${style}">${inner}</div>`;
 const above = (c, inner, cls = "", gap = 10) => `<div class="above ${cls}" style="top:${c.top + 58}px;bottom:${c.H - c.wl + gap}px">${inner}</div>`;
 const below = (c, inner, top) => `<div class="col pinb" style="top:${Math.round(top ?? c.wl + 10)}px;bottom:${c.bot + 10}px">${inner}</div>`; // round 2: pinned to the bottom, the thumb's control lowest; its top is how high it may grow
 const bottomBar = (c, inner) => `<div class="bbar" style="bottom:${c.bot + 12}px">${inner}</div>`;
@@ -3025,8 +3029,9 @@ const RISKS = { self: "It sounds like you may be thinking about hurting yourself
 const STEPOUT_FIXED = "Look Together is an AI, not a person, and it isn't a crisis service. You deserve to talk with someone who can help, and the people at these numbers can, right now."; // #61's fixed wording (legal review pending)
 const CONTACTS_UK = [["Samaritans", "116 123", "free, any time"], ["NHS", "111", "urgent help that isn't an emergency"], ["Emergency services", "999", "if someone is in danger now"]]; // the United Kingdom's; one line each, the note in the row's label
 function stepOutFrame(c, beat) {
-  return hang(c, Gp("wpane", P_("q srt", RISKS[stepOut.risk] || RISKS.none) + P_("rd srt", STEPOUT_FIXED))
-    + Gp("grp tight", CONTACTS_UK.map(([n, num, sub]) => sRow(n, num, "noop").replace('data-go="noop"', `data-go="noop" aria-label="${n}, ${num}, ${sub}"`)).join("")), beat)
+  const words = Gp("wpane", P_("q srt", RISKS[stepOut.risk] || RISKS.none) + P_("rd srt", STEPOUT_FIXED));
+  const contacts = Gp("grp tight", P_("cap", "In the United Kingdom") + CONTACTS_UK.map(([n, num, sub]) => sRow(n, num, "noop").replace('data-go="noop"', `data-go="noop" aria-label="${n}, ${num}, ${sub}"`)).join(""));
+  return (isWide(c) ? wpair(c, words, contacts, beat) : hang(c, words + contacts, beat)) // wide: the words and the contacts side by side, so neither runs down to the walker
     + bottomBar(c, `${pill("Change country ›", "noop")}<span style="flex:1"></span>${pill("Start a new Inquiry ›", "newinq")}`); // the two lower controls sit lowest, where the thumb is
 }
 function enterStepOut(risk) { // the turn's step_out has landed: here it is the panel's, or a jump's
@@ -3043,8 +3048,25 @@ function leaveStepOut(toNew) { // a new Inquiry can start at once: home, nothing
 }
 const helpSheet = () => `<div class="scrim" data-go="noop"></div><div class="sheet help" role="dialog" aria-label="Help">${P_("q", "Help")}${P_("rd", "Your Inquiry is paused, and nothing is lost.")}`
   + `${P_("per dim", "Here we list crisis contacts for your country, so you can reach a person right now. This prototype leaves them out.")}<button type="button" class="cbtn walk hb" data-go="helpclose">Back to my Inquiry</button></div>`;
+// #227 wide web: above the breakpoint /i/[id] shows the Probes pane alone, and a Path step shows Probes | Path side by side, the camera on the Path's framing; there is no list pane. Below it, the phone stack.
+const WIDE_BP = 900, isWide = (c) => c.W >= WIDE_BP, wideCol = (c) => Math.round(clamp(c.W * .27, 320, 400)); // css px: the breakpoint, and each pane's width
+const probeRows = (now) => COPY.probes.map((q, i) => Bt("row" + (now && i === 0 ? " now" : ""), `<span class="rt">${P_("rd", q)}${i === 0 && st.walked && !now ? P_("ctl dim", "Walked") : ""}</span>`, now ? "noop" : i === 0 && !st.walked ? "p1" : "noop")).join("");
+const wpair = (c, left, right, beat) => hang(c, `<div class="wc">${left}</div><div class="wc">${right}</div>`, beat, "wpair", `max-width:${2 * wideCol(c) + 16}px`);
+function wideInquiry(c, beat, top) {
+  const k = slotK(beat);
+  if (beat === "probes") { // the Probes pane alone, centred; Your Problem and the list are not here
+    if (c.pend) return null;
+    const fin = st.walked ? Bt("row", P_("rd", "Finish Inquiry ›"), "finish") : "";
+    return top + hang(c, probeRows(false) + fin, beat, "wone", `max-width:${wideCol(c)}px`);
+  }
+  if (!k || c.pend) return null;
+  if (beat === "end") return top + sideNav(c, beat) + wpair(c, probeRows(true), Gp("", P_("q", "That's where this Path ends.")) + Gp("card", P_("cap", "An Open Question") + P_("rd", COPY.oq) + P_("ctl dim", "To keep with you, not to answer now.")) + Bt("row", P_("rd", "Back to the questions ›"), "toprobes"), beat);
+  const s = COPY.steps[k - 1], q = Gp("", P_("q", s.q));
+  return top + sideNav(c, beat) + wpair(c, probeRows(true), q, beat) + (k <= st.done ? reflected(c, "p" + k) : composer(c, "p" + k, "Submit", "Reflect, or tap the mic"));
+}
 function inquiryFrame(c, beat) {
   const top = topbar(c, "", helpBtn()), k = slotK(beat), problem = Gp("", P_("cap", "Your Problem") + P_("per", sentText("problem")));
+  if (isWide(c)) { const w = wideInquiry(c, beat, top); if (w) return w; }
   if (beat === "problem") return top + sideNav(c, beat) + hang(c, Gp("", P_("q", "What are you facing?") + P_("rd dim", "Write it as it comes. It isn't here to be fixed, just looked at.")), beat)
     + composer(c, "problem", "Begin", "Write it, or tap the mic");
   if (beat === "probes") {
@@ -3093,7 +3115,8 @@ function grow(ta) { // the composer grows with the text, up to ~40% of the scree
   ta.style.height = Math.min(sh, cap) + "px"; ta.style.overflowY = sh > cap ? "auto" : "hidden";
   v.lastKey = ""; // the frost is drawn from the DOM rects: repaint
 }
-function show(v, html, fadeGone = false) { const id = (e) => `${[...e.classList].filter((c) => c !== "nw").join(" ")}|${e.getAttribute("style") || ""}|${e.textContent}`, had = new Set([...v.ov.querySelectorAll("[data-g]")].map(id)), prev = v.ov.innerHTML; v.html = html; v.ov.innerHTML = html; const keep = new Set([...v.ov.querySelectorAll("[data-g]")].map(id));
+const vanished = []; // #227: panes removed while in view, for the readout (should stay empty)
+function show(v, html, fadeGone = false) { const id = (e) => `${[...e.classList].filter((c) => c !== "nw").join(" ")}|${e.getAttribute("style") || ""}|${e.textContent}`, had = new Set([...v.ov.querySelectorAll("[data-g]")].map(id)), prev = v.ov.innerHTML; v.html = html; v.ov.innerHTML = html; const keep = new Set([...v.ov.querySelectorAll("[data-g]")].map(id)); const lost = [...had].filter((k) => !keep.has(k)); if (lost.length && !v.move && !fadeGone && v.shownBeat === v.beat) vanished.push({ beat: v.beat, n: lost.length }); v.shownBeat = v.beat; /* #227: a pane that blinks out while its screen is in view (a fade is not a blink); the readout lists them */
   if (fadeGone && !v.move && [...had].some((k) => !keep.has(k))) { v.ovOld.innerHTML = prev; v.ovOld.style.cssText = ""; for (const e of [...v.ovOld.querySelectorAll("[data-g]")]) if (keep.has(id(e))) e.remove(); else e.classList.add("gone"); v.ovOld.querySelectorAll(":scope > :not([data-g]):not(:has([data-g].gone))").forEach((e) => e.remove()); setTimeout(() => { v.ovOld.querySelectorAll(".gone").forEach((e) => e.remove()); v.lastKey = ""; }, 520); } // round 2: a pane the reply replaces in place fades out under the new words rather than blinking out (#227: and is cleared once it has)
   for (const e of v.ov.querySelectorAll("[data-g]")) if (!had.has(id(e))) e.classList.add("nw"); /* round 2: what is already in view, unchanged, is not faded in again */ for (const ta of v.ov.querySelectorAll("textarea")) grow(ta); v.lastKey = ""; }
 
@@ -3903,7 +3926,7 @@ function homeMeasure(v) {
   const boatLily = boat && lilies.length ? Math.min(...lilies.map((b) => gap(boat, b))) : null;
   return { lily: near(lilies), life: near(lives), boatLily, K: coveGeo().near, hits, labs: labs.map((l) => l.name) };
 }
-function readout() { // #226: per variant, measured from what is drawn
+function roomReadout() { // #226: per variant, measured from what is drawn
   const v = views[0]; if (!v) return "";
   const k = v.sc.k / v.d.dpr, h = walkerH(), wb = bounds(walkerPx(h, 0, -1)), { vw, vh } = v.sc, o = [];
   o.push(`variant   ${BHVS[BHV].label}`, `about     ${st.about === "house" ? (BHV === "A" ? "follows the variant: A has no second idea, so a panel" : "follows the variant: a notice board inside") : "a panel in the world"}`,
@@ -3929,6 +3952,36 @@ function readout() { // #226: per variant, measured from what is drawn
   o.push(`rows      ${ps.length ? ps.map(([n, c]) => `${n || "pane"} ${c}`).join(" · ") + " = " + ps.reduce((s, [, c]) => s + c, 0) + (BHV === "A" ? " (the walker's three are one row each)" : "") + (BHV === "B" ? ` · jacket labels ${v.ov.querySelectorAll(".grp.lbl").length} · behind More settings ${(lowRowsHTML().match(/class="srow/g) || []).length} rows, ${bhMore ? "shown" : "folded"}` : "") : "(open Settings)"}`);
   return o.join("\n");
 }
+function readout() { // #227: per screen, measured from what is drawn; the room (Settings, and B's Make yourself at home) keeps #226's
+  const v = views[0]; if (!v || !v.cam) return "";
+  if (v.bhs === "in" && inRoom(st.beat)) return roomReadout() + "\n" + panesLine(v);
+  const k = v.sc.k / v.d.dpr, { vw, vh } = v.sc, beat = st.beat, o = [];
+  const cam = v.cam, wx = (x) => wrapNear(x, cam.x + vw / 2) - cam.x, wy = (y) => y - cam.y;
+  const sc = scene(v), tagged = (t) => sc.filter((q) => (q.tag || "").split(" ").includes(t));
+  const toView = (b) => b && { x0: wx(b.x0), x1: wx(b.x1), y0: wy(b.y0), y1: wy(b.y1) };
+  const walker = toView(boxOf(tagged("walker"))), life = tagged("life").map((q) => toView(boxOf([q]))).filter(Boolean);
+  const lil = [], addL = (x, y, sca) => lil.push(toView(boxOf(lily(x, y, false, "open", sca))));
+  if (isWel(beat) || isIntro(beat)) addL(WLILY.x, WLILY.y, WLILY.scale); else if (beat === "probes" || beat === "recap" || slotK(beat)) addL(TODAY.x, TODAY.y, 1); else if (beat === "home") addL(HOME_LILY.x, HOME_LILY.y, .85);
+  if (st.older) for (const ol of OLDER) addL(ol.x, ol.y, ol.k);
+  const stays = lifeInstances().map((i) => toView({ x0: i.x - i.w / 2, x1: i.x + i.w / 2, y0: i.y - i.h, y1: i.y })).filter((b) => b.x1 > 0 && b.x0 < vw), lives = life.concat(stays);
+  const panes = rectsArt(v, ".ov [data-g]"), top = rectsArt(v, ".ov .above [data-g]"), css = (a) => Math.round(a * k);
+  const head = headArt(beat), lowTop = top.length ? Math.max(...top.map((r) => r.y1)) : null;
+  const hit = (list, name) => list.filter((b) => b && panes.some((p) => meets(b, p))).length ? name : null;
+  const covers = [walker && hit([walker], "the walker"), hit(lil, "a lily"), hit(lives, "a life")].filter(Boolean);
+  o.push(`screen    ${LABEL(beat)} · ${v.d.name} · ${Math.round(cssW(v.d))} × ${Math.round(cssH(v.d))} css px, ${k} css per art px${v.move ? " · moving" : ""}`);
+  o.push(head == null || lowTop == null ? `clear     ${lowTop == null ? "no top words" : "no walker here: the lowest top words end " + css(vh - lowTop) + " css px above the bottom"}`
+    : `clear     ${css(wy(head) - lowTop)} css px between the lowest top words and the walker's head (top words end ${css(lowTop)} css px down, head at ${css(wy(head))})`);
+  o.push(`covered   ${covers.length ? covers.join(", ") + " under a pane" : "no pane overlaps the walker, a life or a lily"} · panes ${panes.length}`);
+  o.push(`removed   ${vanished.length ? vanished.length + " blinked out while in view: " + vanished.slice(-3).map((x) => x.beat + " ×" + x.n).join(", ") : "no pane removed while in view"}`);
+  if (stepOut) o.push(`step-out  camera held at ${LABEL(stepOut.beat)}, palette row ${rowName()}, motion ${motion()}; the Soundscape would fade here (no audio in this prototype)`);
+  const mv = v.move || v.lastMove;
+  if (mv && mv.dur) { const L = Math.abs(mv.to.x - mv.from.x); o.push(`pan       ${v.move ? "now" : "last"}: ${Math.round(L)} art px (${css(L)} css px) in ${(mv.dur / 1000).toFixed(1)} s, ${Math.round(L / (mv.dur / 1000))} art px/s${mv.token && mv.token.plan ? " (the walk sets it)" : ""}`); }
+  if (st.path === 2 || beat === "probes") o.push(`path 2    ${PATH2}: ${PATH2 === "beyond" ? `its islets are ${BEYOND_BASE + 1}-${BEYOND_BASE + STEPS + 1}, ${Math.round(slotX(BEYOND_BASE) - TODAY.x)} art px (${css(slotX(BEYOND_BASE) - TODAY.x)} css px) from the Probes' pier; the world is ${world().W} art px` : "the islets take its order while out of view; the first Path leaves nothing on them"}`);
+  if (views[0].d.web || isWide(v.c || { W: 0 })) o.push(`wide web  ${isWide(v.c) ? "above the breakpoint (" + WIDE_BP + " css px): " + (beat === "probes" ? "the Probes pane alone" : slotK(beat) ? "Probes | Path, " + (wideCol(v.c) * 2 + 16) + " css px wide" : "the phone stack") : "below the breakpoint: the phone stack"} · ${st.webscale} css px per art px`);
+  o.push(panesLine(v));
+  return o.join("\n");
+}
+const panesLine = (v) => { const ps = [...v.ov.querySelectorAll("[data-pane]")].map((e) => [e.dataset.pane, +e.dataset.rows || e.querySelectorAll(".srow").length]); return ps.length ? `rows      ${ps.map(([n, c]) => `${n || "pane"} ${c}`).join(" · ")}` : ""; };
 function startScreen() { let sc = new URLSearchParams(location.search).get("screen"); if (sc === "settings") sc = "boathouse"; if (sc && JUMPS.some(([id]) => id === sc)) jumpTo(sc); else { screenId = st.beat; renderBar(); syncURL(); } }
 setInterval(() => { if (moreOpen && barOpen) $("readout").textContent = readout(); }, 500);
 
