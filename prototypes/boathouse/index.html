@@ -3353,7 +3353,7 @@ function ilay(vw, vh) { // where everything in the room stands, in art px (round
   L.board = { x0: ox + rd(Wc * .36), x1: ox + rd(Wc * .52), y0: rd(vh * .07), y1: rd(vh * .145) };
   L.jw = 17; L.jh = 15; L.colW = rd(Wc * .172); L.jx0 = ox + Wc - 8 - 2 * L.colW; L.pitch = 51; L.jrt = rd(vh * .322); L.labDy = 22; // a jacket is about half the walker's height
   L.jackets = COATS.map(([id, name], i) => { const c = i % 2, r = i >> 1, cx = L.jx0 + L.colW * c + (L.colW >> 1), rt = L.jrt + r * L.pitch;
-    return { id, name, i, c, r, cx, rt, rail: rt + 3, x0: cx - (L.colW >> 1) + 1, x1: cx + (L.colW >> 1) - 1, y0: rt - 2, y1: rt + L.pitch - 2, sp: { x0: cx - 9, x1: cx + 9, y0: rt + 5, y1: rt + 23 } }; });
+    return { id, name, i, c, r, cx, rt, rail: rt + 3, x0: cx - (L.colW >> 1) + 1, x1: cx + (L.colW >> 1) - 1, y0: rt - 2, y1: rt + L.pitch - 2, sp: { x0: cx - 9, x1: cx + 9, y0: rt + 5, y1: rt + 22 } }; });
   L.walker = { x: L.mir.x1 + 17, y: F + 22 };
   return L;
 }
