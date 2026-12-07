@@ -9,6 +9,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-visual">
 <meta name="claude:viewport-fit-sides" content="cover">
 <!--
+  #227, the screens the journey left out, at the closer framing (1.5x art; the founder judges on a Pixel 8 Pro, 412 x 915 css px in Chrome, so phone width comes first).
+  Bound by the sheet and not reopened here: one waterline height on every screen (pans are level); the main words hang from just under the top bar and grow down, the lower
+  words (the thumb's control) pin to the bottom; nothing disappears while in view (panes travel fully out on a pan and enter from beyond the opposite edge, a pane replaced
+  in place fades out under the new words); the walk is ~36 art px/s on its 8 fps frames; life is far and slow and never behind a pane; Reduce Motion and Still water stop motion;
+  no rewards, counts, badges or ticks. Copy marked DRAFT in the source is this prototype's; the sheet fixes the AI notice's words, the 18+ confirmation and the Step-out's fixed lines.
+  Intro (after the welcome's six steps): Make yourself at home, the AI notice with the 18+ confirmation, privacy, sign-in, region, then the pan right to home. No real auth: buttons advance.
+  Variants (the bar's ‹ › or ?variant=A|B|C, replacing #226's):
+    A  All on the landing, the camera still. B  Make yourself at home in the boathouse room (the walker walks to the door, the room dissolves in, one Next pinned at the bottom, the
+    room dissolves out), then the AI notice, privacy, sign-in and region on the landing as in A. C  A walk along the shore: a short level pan right per step, the walker walking
+    with it, the panes travelling out and in; mysa is the first stop and the last step arrives at home's table.
+  Knobs (URL and panel): ?introrow=normal|guide (guide dims the world behind the intro's words, as the welcome does); ?path2=swap|beyond (swap: Path 2's islets take their fresh order
+  while out of view and the first Path leaves nothing on them but its pad on the lily; beyond: Path 2's islets lie further along the lake, the first Path's stay, and the pan to them
+  is long: the readout gives its length and time); ?webscale=1.5|2 (css px per art px on the wide web; 2 is a magnified 1.5x art, not a redraw); ?risk=self|others|from_others|none
+  (the Step-out's sentence, all DRAFT); ?rm=1, ?still=1, ?sr=1 (the screen reader's control order per screen, scene hidden), ?bar=0, ?screen=<jump id>.
+  Jump ids: welcome-end mysa ainotice privacy signin region arrive home homed boathouse problem probes p1 p1write walk p2 p3 end finish recap stepout-probes stepout-path path2 path2walk
+  web-probes web-path (the web jumps switch to the 1440 x 900 laptop device when the window is narrow; the window itself is used when it is wide).
+  Step-out: the camera holds, the palette dissolves to the Step-out row, everything freezes (the Soundscape would fade; there is no audio here); only words: one gentle sentence, the
+  line that you deserve to talk with someone, the United Kingdom's contacts (Samaritans 116 123, NHS 111, 999), Change country, and Start a new Inquiry. Nothing of the Path's panes stays.
+  Wide web (above 900 css px): /i/[id] shows the Probes pane alone; a Path step shows Probes | Path side by side with the camera on the Path's framing; no list pane. Below it, the phone stack.
+  The bar's readout (≡), per screen: css px clear between the lowest top words and the walker's head, whether a pane overlaps the walker, a life or a lily, any pane removed while in view
+  (there should be none), the pan's length and time, the Step-out's palette row, the second Path and the wide layout. Region shows on every run although the sheet has it for new Accounts only.
+-->
+<!--
   #219, home's cove. Three variants, switched by the bar at the bottom (‹ ›, the arrow keys) or ?variant=A|B|C (A is the default):
     A  Grass: the walker sits on the grass by the rowboat, which is tied to a post on the left arm's point.
     B  Table: a plain wooden table and bench on the grass by the tied boat; the walker sits at it, a cup on the table.
@@ -274,7 +297,7 @@
     <div id="compare" hidden></div>
   </main>
   <aside id="panel">
-    <h1 id="vname">Boathouse</h1>
+    <h1 id="vname">Left-out screens</h1>
     <p id="vblurb"></p>
     <h2>Flow</h2>
     <p>Tap through on the device, or step with ‹ › and the arrow keys. Jumping skips the walk and the waits. Start over goes back to the welcome with nothing typed.</p>
@@ -2076,13 +2099,14 @@ const WELCOME = [ // from prototypes/shoreline-guide, verbatim
   { cap: "Keep a Recap", head: "And keep what you saw.", body: "It's kept on your device, just for you." },
   { cap: "", head: "No judging, ever.", body: "It won't tell you what's right or wrong, or what you should think. It offers a way to examine your own thoughts, and the looking is yours." },
 ];
-const BLURB = "Throwaway prototype for #226, built on home's cove (#219). What does the walker walk into at Settings, and how do the rows live there? Home keeps its fixed choices. A: the lake stays, the walker goes in at the door and is gone, the door lit warm; every row is a plain row in grouped frost panels. B (round 3): after the walk a dither dissolve to a drawn interior; the walker stands facing a standing mirror (skin tone and figure in a pane above it), the jackets hang to the right on peg rails, each labelled, the window gives season and Sound; the rest is folded behind More settings. C: no cut; the camera pans left and the near wall is lifted away, so the walker is seen at the gear with the lake in view to the right; Season and Sound are rows over the lake. Everything else is words first in a frost column. Walker, season and Still water change the world live; the other rows only show. Delete rows do nothing.";
+const BLURB = "Throwaway prototype for #227, built on the boathouse (#226) and home's cove (#219): the screens the journey left out, at the closer framing. Judge on the phone first (412 × 915). The intro after the welcome is Make yourself at home, the AI notice with the 18+ confirmation, privacy, sign-in and the region, then the pan right to home. A: all on the landing, the camera still. B: Make yourself at home in the boathouse room, the rest on the landing. C: a walk along the shore, a short level pan per step. Also the Step-out (everything frozen, the Step-out palette row, the camera held), a second Path (swap or beyond) and the wide web layout (Probes | Path). Copy marked DRAFT in the source is mine, not the sheet's.";
 const JUDGE = [
-  "<b>What the walker walks into</b> (A, B, C): does the door open onto somewhere, or is it a menu with a picture? A keeps the lake, B shows a room, C shows both. Which still feels like the same world?",
-  "<b>The gear</b> (B, C): are the jackets, the mirror and the window found without being told, and does a tap show its result on the walker at once? Is the mirror's bust a good enough picture of figure and skin?",
-  "<b>The words</b>: can every row be read first, with the frost panels clear of the walker and the gear (the readout says what is covered)? Does the column scroll without hiding the Back to the lake row?",
-  "<b>Season and Still water live</b>: the window (B), the lake (A, C) and the whole palette swap together; Still water holds the lake still, in the room too.",
-  "<b>Reduce Motion and Still water</b> (?rm=1, ?still=1): a dither dissolve straight to Settings, no walk. <b>About</b> (?about=house): a notice board inside, a panel in A. <b>Screen reader</b> (?sr=1): the order, in plain words.",
+  "<b>The intro</b> (A, B, C; Jump: Make yourself at home to Region, then Arrival home): which makes the first minute feel like arriving? A keeps the camera still and changes only the words; B takes Make yourself at home into the room; C walks the shore, one short level pan per step. Is the one control always lowest, and the walker's choices above it?",
+  "<b>Make yourself at home</b>: do Season, Sound, Woman, Man, Neither, the jacket and the skin tone show on the walker and the world as you tap? Does Next keep what is showing? Sound has no audio here, it only flips its label.",
+  "<b>The Step-out</b> (Jump: Step-out at the Probes, Step-out in a step): does holding the camera and dissolving to the Step-out row, everything frozen, read as the world going quiet, not as an error? Is the one gentle sentence, the line that you deserve to talk with someone, and the contacts all that is on it? The Soundscape would fade here.",
+  "<b>A second Path</b> (?path2=swap|beyond; Jump: Path 2 step 1, Path 2 the walk): swap changes the islets while they are out of view; beyond leaves the first Path's islets where they are and pans along the lake to Path 2's (the readout gives the length and the time). Which feels like a new Path, not a rerun?",
+  "<b>The wide web</b> (?webscale=1.5|2; Jump: Wide Probes, Wide a step): Probes alone, then Probes | Path side by side above the walker. Do the two panes have room above the walker, and does either cover an islet's life (the readout says)? Below 900 css px it is the phone stack.",
+  "<b>Reduce Motion and Still water</b> (?rm=1, ?still=1): every pan is a dither dissolve and every walk is skipped. <b>Screen reader</b> (?sr=1): each screen's controls in the order they are reached. <b>Intro row</b> (?introrow=guide): the world dimmed behind the words, as the welcome does."
 ];
 const WEL = ["w1", "w2", "w3", "w4", "w5", "w6"], STEPS = 4; // the Path is fixed at four steps; the fifth islet is where it ends
 const isWel = (b) => WEL.includes(b);
@@ -3740,8 +3764,9 @@ function bhGo(to) {
 // ---------- what a screen reader gets: the controls in their order, in plain words ----------
 function srList(v) {
   const out = [], norm = (t) => (t || "").replace(/\s+/g, " ").trim(), words = (e) => { const l = [...e.querySelectorAll("*")].filter((n) => !n.children.length && n.textContent.trim()); return norm(l.length ? l.map((n) => n.textContent).join(", ") : e.textContent); };
-  for (const e of v.ov.querySelectorAll(".q, .wm, .cap, button[data-go]:not([aria-hidden=true]), .srow.ro, .srow.ch .lab, .chs[aria-label]")) {
+  for (const e of v.ov.querySelectorAll(".q, .wm, .cap, .srt:not(.q), button[data-go]:not([aria-hidden=true]), .srow.ro, .srow.ch .lab, .chs[aria-label]")) {
     if (e.matches(".wm, .q")) out.push(["heading", norm(e.textContent)]);
+    else if (e.matches(".srt")) out.push(["text", norm(e.textContent)]); // #227: the intro's and the Step-out's body words
     else if (e.matches(".cap")) out.push(["heading", norm(e.textContent)]);
     else if (e.matches(".lab")) out.push(["group", norm(e.firstChild ? e.firstChild.textContent : e.textContent)]);
     else if (e.matches(".chs")) out.push(["group", e.getAttribute("aria-label")]);
@@ -3752,9 +3777,9 @@ function srList(v) {
 }
 function renderSR() {
   const el = $("srview"); if (!el) return; el.hidden = !st.sr; if (!st.sr) return;
-  const v = views[0], list = v && st.beat === "boathouse" ? srList(v) : [];
-  el.innerHTML = `<h1>What a screen reader gets</h1><p>The scene is hidden from assistive technology (the canvas is aria-hidden). On Settings it reads this, top to bottom, in variant ${BHV}. Nothing is announced about the walk or the room's drawing; the gear is reached as the same named buttons the rows are.</p>`
-    + (list.length ? `<ol>${list.map(([r, t]) => `<li><b>${esc(r)}</b> ${esc(t)}</li>`).join("")}</ol>` : `<p><i>Open Settings (Jump, Settings) to see its order.</i></p>`);
+  const v = views[0], list = v ? srList(v) : [];
+  el.innerHTML = `<h1>What a screen reader gets: ${esc(LABEL(st.beat))}${stepOut ? " (Step-out)" : ""}</h1><p>The scene is hidden from assistive technology (the canvas is aria-hidden). Each screen reads this, top to bottom, which is the order the controls are reached in (intro variant ${IV}). Nothing is announced about the walk or the drawing; the room's gear is reached as the same named buttons the rows are. Try Jump, Make yourself at home through Region, or Step-out at the Probes.</p>`
+    + (list.length ? `<ol>${list.map(([r, t]) => `<li><b>${esc(r)}</b> ${esc(t)}</li>`).join("")}</ol>` : `<p><i>Nothing to read yet.</i></p>`);
 }
 setInterval(() => { if (st.sr) renderSR(); }, 700);
 
@@ -3947,7 +3972,7 @@ function roomReadout() { // #226: per variant, measured from what is drawn
     boxes = [["door", { x0: cx - sm(7), x1: cx + sm(7), y0: cy - sm(21), y1: cy }], ["boathouse", { x0: cx - sm(26) - sm(3), x1: cx + sm(26) + sm(13), y0: cy - (sm(23) + sm(15) + sm(3)), y1: cy }]];
   }
   const panes = rectsArt(v, ".ov [data-g]"), hit = boxes.filter(([, b]) => panes.some((p) => meets(b, p))).map(([n]) => n);
-  o.push(st.beat !== "boathouse" ? "covered   (not on Settings)" : `covered   ${hit.length ? hit.join(", ") + " under a frost panel" : "no frost panel covers the walker or any " + (BHV === "A" ? "part of the boathouse" : "gear item")}`);
+  o.push(!inRoom(st.beat) ? "covered   (not in the room)" : `covered   ${hit.length ? hit.join(", ") + " under a frost panel" : "no frost panel covers the walker or any " + (BHV === "A" ? "part of the boathouse" : "gear item")}`);
   const ps = [...v.ov.querySelectorAll("[data-pane]")].map((e) => [e.dataset.pane, +e.dataset.rows || e.querySelectorAll(".srow").length]);
   o.push(`rows      ${ps.length ? ps.map(([n, c]) => `${n || "pane"} ${c}`).join(" · ") + " = " + ps.reduce((s, [, c]) => s + c, 0) + (BHV === "A" ? " (the walker's three are one row each)" : "") + (BHV === "B" ? ` · jacket labels ${v.ov.querySelectorAll(".grp.lbl").length} · behind More settings ${(lowRowsHTML().match(/class="srow/g) || []).length} rows, ${bhMore ? "shown" : "folded"}` : "") : "(open Settings)"}`);
   return o.join("\n");
