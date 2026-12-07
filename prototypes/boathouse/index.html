@@ -37,6 +37,10 @@
     C  A cutaway: no cut. The camera pans a little left, the boathouse's near wall lifts away (a dither fade to a cross-section, drawn larger so the gear can be tapped),
        and the walker stands inside at the pegs and the mirror while the lake stays in view to the right. Gear is picked on the gear as in B; season, Sound and Still water
        are frost rows over the sky that preview live on the lake; the other rows are one frost panel on the right, over the water. Leaving reverses it.
+  ROUND 3 (B only; A and C unchanged), the founder's read of round 2: the hold before the words is 0.6 s (?look=); the walker now stands in the room facing a standing mirror (its reflection is the walker's own look)
+  with the figure and skin tone chips in a small frost pane directly above it; the five jackets hang on short peg rails to the right, about half the walker's height, each with a small frost label naming the colour
+  (the one on is marked with the word worn, nothing else); the lower column (Still water, What we keep, Help, Your account, About) is folded behind one frost control, More settings, above Back to the lake, and
+  unfolds to the column as before with Fewer settings at its top; folded again on every entry, in memory only.
   Knobs: ?about=pane|house (About, the signpost, stays a frost panel, or follows the variant: a notice board in B and C; A has no second idea, so it stays a panel),
   ?rm=1 Reduce Motion (no walk in: an 8-step dither dissolve straight to the inside in B, or to the panels in A and C), ?still=1 Still water (a frozen frame; the same move as
   Reduce Motion), ?sr=1 (a plain list of what a screen reader gets, scene hidden), ?screen=settings (jump inside), ?bar=0 folds the bar.
@@ -238,6 +242,7 @@
   .grp.tight .schip { font-size: 13px; padding: 6px 9px; min-height: 34px; } .grp.tight .chs { gap: 4px; } .grp.tight .schip:has(.swc:only-child) { padding: 6px; min-width: 34px; }
   .grp.tight .srow { min-height: 40px; padding: 5px 2px; }
   .hit.sq { border-radius: 8px; }
+  .grp.lbl { padding: 3px 6px; gap: 0 !important; text-align: center; pointer-events: none; } .grp.lbl .ctl { font-size: 12px; line-height: 1.25; } .grp.lbl .wornw { font: 700 11px/1.25 var(--body); letter-spacing: .04em; opacity: .85; margin: 0; } .grp.lbl p { margin: 0; } /* round 3: a small frost label for each jacket; the word worn and nothing else marks the one on */
   .ov.into .above, .ov.into .top { animation: inUp .42s steps(6) both; }
   .ov.into .col, .ov.into .bbar { animation: inDown .42s steps(6) both; }
   .ov.into .bpane.l { animation: inL .42s steps(6) both; } .ov.into .bpane.r { animation: inR .42s steps(6) both; }
@@ -2055,7 +2060,7 @@ const WELCOME = [ // from prototypes/shoreline-guide, verbatim
   { cap: "Keep a Recap", head: "And keep what you saw.", body: "It's kept on your device, just for you." },
   { cap: "", head: "No judging, ever.", body: "It won't tell you what's right or wrong, or what you should think. It offers a way to examine your own thoughts, and the looking is yours." },
 ];
-const BLURB = "Throwaway prototype for #226, built on home's cove (#219). What does the walker walk into at Settings, and how do the rows live there? Home keeps its fixed choices. A: the lake stays, the walker goes in at the door and is gone, the door lit warm; every row is a plain row in grouped frost panels. B: after the walk a dither dissolve to a drawn interior (planks, a beam, a window onto the lake, a peg rail of jackets, a mirror, oars, a rope); the walker stands in it and the gear is the room: tap a jacket, the mirror, the window. C: no cut; the camera pans left and the near wall is lifted away, so the walker is seen at the gear with the lake in view to the right; Season and Sound are rows over the lake. Everything else is words first in a frost column. Walker, season and Still water change the world live; the other rows only show. Delete rows do nothing.";
+const BLURB = "Throwaway prototype for #226, built on home's cove (#219). What does the walker walk into at Settings, and how do the rows live there? Home keeps its fixed choices. A: the lake stays, the walker goes in at the door and is gone, the door lit warm; every row is a plain row in grouped frost panels. B (round 3): after the walk a dither dissolve to a drawn interior; the walker stands facing a standing mirror (skin tone and figure in a pane above it), the jackets hang to the right on peg rails, each labelled, the window gives season and Sound; the rest is folded behind More settings. C: no cut; the camera pans left and the near wall is lifted away, so the walker is seen at the gear with the lake in view to the right; Season and Sound are rows over the lake. Everything else is words first in a frost column. Walker, season and Still water change the world live; the other rows only show. Delete rows do nothing.";
 const JUDGE = [
   "<b>What the walker walks into</b> (A, B, C): does the door open onto somewhere, or is it a menu with a picture? A keeps the lake, B shows a room, C shows both. Which still feels like the same world?",
   "<b>The gear</b> (B, C): are the jackets, the mirror and the window found without being told, and does a tap show its result on the walker at once? Is the mirror's bust a good enough picture of figure and skin?",
@@ -3328,11 +3333,12 @@ function bhOpen(v) {
   if (fx) { const e = clamp((now() - fx.t0) / .7, 0, 1); return fx.dir > 0 ? q8(e) : 1 - Math.floor(e * 8) / 8; }
   return v.bhs === "in" ? 1 : 0;
 }
-// round 2 (the founder's read): in B nothing is on screen until the room is drawn and has been looked at for LOOK s (?look=, default 1.2);
+// round 2 (the founder's read): in B nothing is on screen until the room is drawn and has been looked at for LOOK s (?look=; round 3: default 0.6, half of round 2's 1.2);
 // then the panels travel in. The title waits too, so the change of scene is the only thing happening.
-const LOOK = (() => { const q = parseFloat(new URLSearchParams(location.search).get("look")); return isFinite(q) && q >= 0 ? q : 1.2; })();
+const LOOK = (() => { const q = parseFloat(new URLSearchParams(location.search).get("look")); return isFinite(q) && q >= 0 ? q : 0.6; })();
+let bhMore = false; // round 3: the lower column is folded behind "More settings"; in memory only, folded again on every entry
 function bhReveal(v) {
-  v.ov.classList.add("wait"); const at = now();
+  bhMore = false; v.ov.classList.add("wait"); const at = now();
   setTimeout(() => { if (st.beat !== "boathouse" || v.leaving || v.move || !v.ov.classList.contains("wait")) return;
     v.ov.classList.remove("wait"); v.ov.classList.add("into"); setTimeout(() => v.ov.classList.remove("into"), 700); }, LOOK * 1000);
 }
@@ -3340,14 +3346,15 @@ const bhRoomNow = (v) => BHV === "B" && !v.move && bhOpen(v) >= .5;
 let curV = null; // the view whose overlay is being built (the frames need its size)
 
 // ---------- B: the room, drawn as shaded volumes from the view's own size ----------
-function ilay(vw, vh) { // where everything in the room stands, in art px
-  const rd = Math.round, Wc = Math.min(vw, rd(vh * .52)), ox = (vw - Wc) >> 1, F = rd(vh * .47), L = { vw, vh, Wc, ox, F };
+function ilay(vw, vh) { // where everything in the room stands, in art px (round 3: the walker at the mirror, the jackets in two columns on short peg rails to the side)
+  const rd = Math.round, Wc = Math.min(vw, rd(vh * .52)), ox = (vw - Wc) >> 1, F = rd(vh * .545), L = { vw, vh, Wc, ox, F };
   L.win = { x0: ox + rd(Wc * .58), x1: ox + rd(Wc * .95), y0: rd(vh * .06), y1: rd(vh * .165) };
-  L.mir = { x0: ox + rd(Wc * .11), x1: ox + rd(Wc * .27), y0: rd(vh * .065), y1: rd(vh * .15) };
+  const my1 = F + 11; L.mir = { x0: ox + rd(Wc * .11), x1: ox + rd(Wc * .11) + 46, y0: my1 - 58, y1: my1 }; // a standing mirror, nearly twice the walker's height
   L.board = { x0: ox + rd(Wc * .36), x1: ox + rd(Wc * .52), y0: rd(vh * .07), y1: rd(vh * .145) };
-  L.rail = rd(vh * .375); L.jw = rd(Wc * .09); L.jh = rd(vh * .05);
-  L.jackets = COATS.map(([id, name], i) => { const cx = ox + rd(Wc * (.15 + .175 * i)); return { id, name, i, cx, x0: cx - (L.jw >> 1) - 2, x1: cx + (L.jw >> 1) + 3, y0: L.rail - 3, y1: L.rail + L.jh + 4 }; });
-  L.walker = { x: ox + rd(Wc * .76), y: F + rd(vh * .025) };
+  L.jw = 17; L.jh = 15; L.colW = rd(Wc * .172); L.jx0 = ox + Wc - 8 - 2 * L.colW; L.pitch = 51; L.jrt = rd(vh * .322); L.labDy = 22; // a jacket is about half the walker's height
+  L.jackets = COATS.map(([id, name], i) => { const c = i % 2, r = i >> 1, cx = L.jx0 + L.colW * c + (L.colW >> 1), rt = L.jrt + r * L.pitch;
+    return { id, name, i, c, r, cx, rt, rail: rt + 3, x0: cx - (L.colW >> 1) + 1, x1: cx + (L.colW >> 1) - 1, y0: rt - 2, y1: rt + L.pitch - 2, sp: { x0: cx - 9, x1: cx + 9, y0: rt + 5, y1: rt + 23 } }; });
+  L.walker = { x: L.mir.x1 + 17, y: F + 22 };
   return L;
 }
 function jacketInto(P, cx, top, jw, jh, i) { // a jacket hanging by its collar from a peg: lit on its left, its edge a darker step of its own row
@@ -3401,17 +3408,16 @@ function roomBuild(vw, vh, sea) {
       box((gx0 + gx1) / 2 - 1, gy0, (gx0 + gx1) / 2 + 2, gy1, T(2)); box((gx0 + gx1) / 2 - 1, gy0, (gx0 + gx1) / 2, gy1, T(3)); box(gx0, gy0 + rd(gh * .42), gx1, gy0 + rd(gh * .42) + 2, T(2)); box(gx0, gy0 + rd(gh * .42), gx1, gy0 + rd(gh * .42) + 1, T(3));
       for (const [px0, py0] of [[gx0 + 6, gy0 + 6], [gx1 - gw * .4, gy0 + 6]]) for (let k = 0; k < 9; k++) { P(px0 + k, py0 + 9 - k, code(R.light, 0)); P(px0 + k + 1, py0 + 9 - k, code(R.light, 0)); }
     } }
-  // the mirror: a wood frame, glass in three bands, and the walker's own bust in it (the skin, the hair by figure, the jacket)
-  { const M_ = L.mir, fw = 3;
+  // the mirror: a standing mirror on two feet, a wood frame, glass in three bands, and the walker's reflection in it (the walker faces it from the right; the reflection faces out)
+  { const M_ = L.mir, fw = 4;
+    box(M_.x0 + 2, M_.y1, M_.x0 + 9, M_.y1 + 3, T(2)); box(M_.x1 - 9, M_.y1, M_.x1 - 2, M_.y1 + 3, T(1)); box(M_.x0 + 2, M_.y1 + 2, M_.x0 + 9, M_.y1 + 3, T(0)); box(M_.x1 - 9, M_.y1 + 2, M_.x1 - 2, M_.y1 + 3, T(0)); // the feet
     box(M_.x0, M_.y0, M_.x1, M_.y1, T(2)); box(M_.x0, M_.y0, M_.x1, M_.y0 + 2, T(3)); box(M_.x0, M_.y0, M_.x0 + 2, M_.y1, T(3)); box(M_.x1 - 2, M_.y0, M_.x1, M_.y1, T(1)); box(M_.x0, M_.y1 - 2, M_.x1, M_.y1, T(1));
-    const gx0 = M_.x0 + fw, gx1 = M_.x1 - fw, gy0 = M_.y0 + fw, gy1 = M_.y1 - fw, gw = gx1 - gx0, gh = gy1 - gy0, k = figInk();
+    box(M_.x0 + 1, M_.y1, M_.x1 - 1, M_.y1 + 1, T(0));
+    const gx0 = M_.x0 + fw, gx1 = M_.x1 - fw, gy0 = M_.y0 + fw, gy1 = M_.y1 - fw, gw = gx1 - gx0, gh = gy1 - gy0;
     for (let y = gy0; y < gy1; y++) for (let x = gx0; x < gx1; x++) { const q = ((x - gx0) / gw + (y - gy0) / gh) / 2; P(x, y, code(R.stone, q < .45 ? 5 : q < .56 ? 7 : q < .8 ? 5 : 4)); }
-    const cx = (gx0 + gx1) / 2, hr = Math.max(5, rd(gw * .21)), hy = gy0 + gh * .4, fg = st.figure;
-    for (let y = rd(hy + hr * .9); y < gy1; y++) { const hw_ = hr * 1.1 + (y - hy - hr * .9) * .55; for (let x = rd(cx - hw_); x <= rd(cx + hw_); x++) { if (x < gx0 || x >= gx1) continue; const u = (x - cx) / hw_; P(x, y, u < -.4 ? k.lit : u > .4 ? k.edge : k.coat); } } // the shoulders in the jacket
-    for (let y = rd(hy - hr); y <= rd(hy + hr); y++) for (let x = rd(cx - hr); x <= rd(cx + hr); x++) { const u = (x - cx) / hr, v = (y - hy) / hr; if (u * u + v * v > 1.1) continue;
-      const hairTop = v < -.28, hairSide = Math.abs(u) > .72 && v < (fg === "woman" ? 3 : fg === "neither" ? .6 : -.4);
-      P(x, y, hairTop || hairSide ? (u < -.1 && v < -.2 ? k.hairL : k.hair) : u > .45 || v > .78 ? k.shade : k.skin); }
-    if (fg === "woman") for (let y = rd(hy); y < rd(hy + hr * 2.1); y++) for (const s of [-1, 1]) for (let i = 0; i < 2; i++) { const x = rd(cx + s * (hr * .9 + i)); if (x >= gx0 && x < gx1) P(x, y, k.hair); } // long hair falls past the chin
+    const rcx = (gx0 + gx1) >> 1, rfy = gy1 - 3;
+    for (let dx = -8; dx <= 8; dx++) for (let dy = -1; dy <= 1; dy++) if (Math.abs(dx) + Math.abs(dy) * 4 <= 8) P(rcx + dx, rfy + dy, code(R.stone, 3)); // a soft shade on the glass at its foot
+    for (const [dx, dy, c] of walkerPx(walkerH(), 0, 1)) { const x = rcx + dx, y = rfy + dy; if (x >= gx0 && x < gx1 && y >= gy0 && y < gy1) P(x, y, c); } // the reflection: the walker's own look, turned about
   }
   // a notice board when About follows the variant: a dark board, three paper notes, a pin each
   if (st.about === "house") { const B_ = L.board;
@@ -3419,14 +3425,15 @@ function roomBuild(vw, vh, sea) {
     const bw_ = B_.x1 - B_.x0, bh_ = B_.y1 - B_.y0;
     [[.12, .15, .34, .5], [.5, .12, .86, .42], [.2, .6, .62, .88]].forEach(([a, b, c, d], i) => { const x0 = B_.x0 + rd(bw_ * a), x1 = B_.x0 + rd(bw_ * c), y0 = B_.y0 + rd(bh_ * b), y1 = B_.y0 + rd(bh_ * d);
       box(x0, y0, x1, y1, code(R.cloud, 10)); box(x0, y1 - 1, x1, y1, code(R.cloud, 7)); for (let y = y0 + 3; y < y1 - 2; y += 3) box(x0 + 2, y, x1 - 2 - (y % 2) * 3, y + 1, code(R.stone, 2)); P(x0 + (x1 - x0) / 2, y0 + 1, code(R.paint, 3)); }); }
-  // the peg rail and its jackets (the one worn is off its peg: the walker has it on)
-  box(ox + 3, L.rail - 4, ox + Wc - 3, L.rail - 3, T(3)); box(ox + 3, L.rail - 3, ox + Wc - 3, L.rail - 1, T(2)); box(ox + 3, L.rail - 1, ox + Wc - 3, L.rail, T(1)); box(ox + 3, L.rail, ox + Wc - 3, L.rail + 1, T(0));
-  for (const j of L.jackets) { box(j.cx - 1, L.rail + 1, j.cx, L.rail + 5, T(3)); box(j.cx, L.rail + 1, j.cx + 1, L.rail + 5, T(2)); box(j.cx + 1, L.rail + 1, j.cx + 2, L.rail + 5, T(1)); if (j.id !== st.coat) jacketInto(P, j.cx, L.rail + 4, L.jw, L.jh, j.i); }
+  // three short peg rails to the right of the mirror and their jackets (the one worn is off its peg: the walker has it on)
+  for (let r = 0; r < 3; r++) { const js = L.jackets.filter((j) => j.r === r); if (!js.length) continue; const x0 = L.jx0 + 2, x1 = L.jx0 + L.colW * js.length - 2, y = js[0].rail;
+    box(x0, y - 4, x1, y - 3, T(3)); box(x0, y - 3, x1, y - 1, T(2)); box(x0, y - 1, x1, y, T(1)); box(x0, y, x1, y + 1, T(0)); }
+  for (const j of L.jackets) { box(j.cx - 1, j.rail + 1, j.cx, j.rail + 5, T(3)); box(j.cx, j.rail + 1, j.cx + 1, j.rail + 5, T(2)); box(j.cx + 1, j.rail + 1, j.cx + 2, j.rail + 5, T(1)); if (j.id !== st.coat) jacketInto(P, j.cx, j.rail + 4, L.jw, L.jh, j.i); }
   // an oar leaning in the left corner, a second beside it, and a coil of rope on the floor
   const oar = (xt, yt, xb, yb) => { const n = Math.max(Math.abs(xb - xt), Math.abs(yb - yt)), bl = Math.round(n * .3); for (let i = 0; i <= n; i++) { const x = lerp(xt, xb, i / n), y = lerp(yt, yb, i / n), b = i > n - bl, hw_ = b ? 3 : 1;
       for (let w = -hw_; w <= hw_; w++) P(x + w, y, b ? (i > n - 6 && w > -3 ? code(R.paint, w < 0 ? 3 : 2) : T(w < -1 ? 3 : w > 1 ? 1 : 2)) : T(w < 0 ? 3 : 1)); } };
-  oar(ox + 6, vh * .1, ox + 26, F - 1); oar(ox + 20, vh * .15, ox + 36, F + 1);
-  { const cx = ox + rd(Wc * .13), cy = F + rd(vh * .03);
+  oar(ox + 5, vh * .1, ox + 15, F - 1); oar(ox + 12, vh * .15, ox + 21, F + 1);
+  { const cx = ox + rd(Wc * .5), cy = F + rd(vh * .075);
     for (let r = 0; r < 4; r++) for (let a = 0; a < 360; a += 4) { const rx = 17 - r * 3.2, ry = 6.5 - r * 1.2, x = cx + Math.cos(a * Math.PI / 180) * rx, y = cy + Math.sin(a * Math.PI / 180) * ry; P(x, y, code(R.fur, a > 120 && a < 300 ? 7 : 3)); P(x, y + 1, code(R.fur, a > 120 && a < 300 ? 3 : 5)); }
     box(cx - 2, cy - 1, cx + 3, cy + 1, T(0)); }
   return { buf, L };
@@ -3532,6 +3539,8 @@ const lowStack = (c, stack, back, topCss, style = "") => `<div class="col pinb" 
 const hitCss = (cx, cy, w, h, go, label, minW = 44) => { w = Math.max(minW, w); h = Math.max(44, h); return `<button type="button" class="hit sq" data-go="${go}" aria-label="${esc(label)}" style="left:${Math.round(cx - w / 2)}px;top:${Math.round(cy - h / 2)}px;width:${Math.round(w)}px;height:${Math.round(h)}px"></button>`; };
 const jacketLabel = (n, worn) => `Jacket ${n}${worn ? ", worn now" : ", tap to wear"}`;
 const seasonName = () => SEASONS[st.season].name;
+const lowRowsHTML = () => grp('The lake', rStill()) + gData() + gHelp() + gAccount() + (aboutIn() ? gAbout() : ''); // round 3: everything that used to be B's lower column
+const moreBtn = (open) => Bt('row', P_('rd', open ? 'Fewer settings ▴' : 'More settings ▾'), 's:more:toggle', `aria-expanded="${open}" data-pane="${open ? 'Fewer settings' : 'More settings'}" data-rows="1"`);
 const bpane = (side, left, top, w, inner) => `<div class="bpane ${side}" style="left:${Math.round(left)}px;top:${Math.round(top)}px;width:${Math.round(w)}px">${inner}</div>`;
 
 function boathouseFrame(c) { // #226: Settings, in the variant the bar says
@@ -3541,20 +3550,23 @@ function boathouseFrame(c) { // #226: Settings, in the variant the bar says
     return top + hangTo(c, grp("Your walker", rFigure() + rJacket() + rSkin()) + grp("The lake", rSeason() + rSound() + rStill()), roof)
       + lowStack(c, gData() + gHelp() + gAccount() + (aboutIn() ? gAbout() : ""), backBtn(), lowTop);
   }
-  if (BHV === "B") { // a drawn interior: the gear is the room; the rest is one column over its lower half
-    const L = ilay(v.sc.vw, v.sc.vh), s = c.s, X = (a) => a * s, W = c.W;
+  if (BHV === "B") { // a drawn interior: the walker at the mirror, the jackets beside it, the window; the rest folded behind More settings
+    const L = ilay(v.sc.vw, v.sc.vh), s = c.s, X = (a) => a * s, W = c.W, hid = ' aria-hidden="true" tabindex="-1"';
     let h = top;
-    h += L.jackets.map((j) => hitCss(X((j.x0 + j.x1) / 2), X((j.y0 + j.y1) / 2), X(j.x1 - j.x0), X(j.y1 - j.y0), j.id === st.coat ? "noop" : "s:coat:" + j.id, jacketLabel(j.name, j.id === st.coat), Math.min(44, X(L.Wc * .175)))).join("");
-    h += hitCss(X((L.mir.x0 + L.mir.x1) / 2), X((L.mir.y0 + L.mir.y1) / 2), X(L.mir.x1 - L.mir.x0), X(L.mir.y1 - L.mir.y0), "s:skin:next", `Mirror, skin tone ${SKINS[st.skin]}, tap for the next`);
-    h += hitCss(X((L.win.x0 + L.win.x1) / 2), X((L.win.y0 + L.win.y1) / 2), X(L.win.x1 - L.win.x0), X(L.win.y1 - L.win.y0), "s:season:toggle", `Window, season ${seasonName()}, tap to change`);
-    if (st.about === "house") h += hitCss(X((L.board.x0 + L.board.x1) / 2), X((L.board.y0 + L.board.y1) / 2), X(L.board.x1 - L.board.x0), X(L.board.y1 - L.board.y0), "s:about", "Notice board, About");
-    const pt = X(L.vh * .17), pl = X(L.ox) + 12;
-    h += bpane("l", pl, pt, X(L.win.x0) - pl - 10, Gp("grp tight", `<div class="chs" role="group" aria-label="Figure">${FIGS.map(([id, n]) => schip(n, st.figure === id, "s:figure:" + id)).join("")}</div>`
-      + `<div class="chs" role="group" aria-label="Skin tone, ${SKINS[st.skin]}">${SKINS.map((n, i) => schip("", st.skin === i, "s:skin:" + i, swc(code(R.skin, i * 2)), "Skin tone " + n)).join("")}</div>`, 'data-pane="At the mirror" data-rows="2"'));
+    const pw = Math.min(214, X(L.win.x0) - 6 - 8, X(L.jx0) - 6 - 8); // the walker's pane: figure, and the skin tones, directly above the mirror
+    h += `<div class="bpane l" style="left:8px;bottom:${Math.round(c.H - X(L.mir.y0) + 6)}px;width:${Math.round(pw)}px">` + Gp("grp tight", `<div class="chs" role="group" aria-label="Figure">${FIGS.map(([id, n]) => schip(n, st.figure === id, "s:figure:" + id)).join("")}</div>`
+      + `<div class="chs" role="group" aria-label="Skin tone, ${SKINS[st.skin]}">${SKINS.map((n, i) => schip("", st.skin === i, "s:skin:" + i, swc(code(R.skin, i * 2)), "Skin tone " + n)).join("")}</div>`, 'data-pane="The walker" data-rows="2"') + "</div>";
+    h += `<div class="chs" role="group" aria-label="Jackets" style="position:absolute;width:0;height:0;overflow:hidden"></div>`;
+    h += L.jackets.map((j) => hitCss(X((j.x0 + j.x1) / 2), X((j.y0 + j.y1) / 2), X(j.x1 - j.x0), X(j.y1 - j.y0), j.id === st.coat ? "noop" : "s:coat:" + j.id, jacketLabel(j.name, j.id === st.coat), 44)).join("");
+    h += L.jackets.map((j) => bpane("r", X(j.x0) + 1, X(j.rt + L.labDy), X(j.x1 - j.x0) - 2, Gp("grp lbl", P_("ctl", j.name) + (j.id === st.coat ? P_("wornw", "worn") : "")))).join("");
+    h += hitCss(X((L.mir.x0 + L.mir.x1) / 2), X((L.mir.y0 + L.mir.y1) / 2), X(L.mir.x1 - L.mir.x0), X(L.mir.y1 - L.mir.y0), "s:skin:next", `Mirror, skin tone ${SKINS[st.skin]}, tap for the next`).replace("<button", "<button" + hid);
+    const pt = X(L.vh * .17);
     h += bpane("r", X(L.win.x0) - 6, pt, W - X(L.win.x0) + 6 - 12, Gp("grp tight", `<button type="button" class="srow" data-go="s:season:toggle"><span class="rt">${P_("ctl", "Season")}${P_("rd", seasonName())}</span></button>`
       + `<button type="button" class="srow" data-go="s:sound:toggle"><span class="rt">${P_("ctl", "Sound")}${P_("rd", st.sound === "off" ? "Off, window shut" : "On, window open")}</span></button>`, 'data-pane="The window"'));
+    h += hitCss(X((L.win.x0 + L.win.x1) / 2), X((L.win.y0 + L.win.y1) / 2), X(L.win.x1 - L.win.x0), X(L.win.y1 - L.win.y0), "s:season:toggle", `Window, season ${seasonName()}, tap to change`).replace("<button", "<button" + hid);
+    if (st.about === "house") h += hitCss(X((L.board.x0 + L.board.x1) / 2), X((L.board.y0 + L.board.y1) / 2), X(L.board.x1 - L.board.x0), X(L.board.y1 - L.board.y0), "s:about", "Notice board, About");
     const colTop = Math.round(X(L.walker.y) + 14);
-    return h + lowStack(c, grp("The lake", rStill()) + gData() + gHelp() + gAccount() + (aboutIn() ? gAbout() : ""), backBtn(), colTop);
+    return h + lowStack(c, moreBtn(bhMore) + (bhMore ? lowRowsHTML() : ""), backBtn(), colTop);
   }
   // C: a cutaway; the lake stays in view to the right
   const K = cutaway(), base = coveGeo().bh.y + sm(5), X = (lx) => c.x(BH_X + lx), Y = (ly) => c.y(base + ly), s = c.s;
@@ -3568,9 +3580,9 @@ function boathouseFrame(c) { // #226: Settings, in the variant the bar says
 }
 
 // ---------- doing a row ----------
-function bhRefresh() { // repaint the frame in place, keeping where the panels were scrolled to
+function bhRefresh(fold = false) { // repaint the frame in place, keeping where the panels were scrolled to (round 3: folding or unfolding More settings fades panes in and out instead)
   for (const v of views) { const sel = ".above, .stack, .col", keep = [...v.ov.querySelectorAll(sel)].map((e) => e.scrollTop); v.ov.classList.remove("into");
-    show(v, overlay(v, v.beat, v.cam)); [...v.ov.querySelectorAll(sel)].forEach((e, i) => { if (keep[i]) e.scrollTop = keep[i]; }); v.lastKey = ""; }
+    show(v, overlay(v, v.beat, v.cam), fold); if (fold) v.ov.classList.add("fresh"); [...v.ov.querySelectorAll(sel)].forEach((e, i) => { if (keep[i] && !fold) e.scrollTop = keep[i]; }); v.lastKey = ""; }
 }
 function settingsAct(k, val) {
   const f = rowName(), s0 = SEA();
@@ -3580,11 +3592,13 @@ function settingsAct(k, val) {
   else if (k === "sound") st.sound = val === "toggle" ? (st.sound === "off" ? "on" : "off") : val;
   else if (k === "still") { st.stillMode = val; st.still = val === "on"; if (f !== rowName()) palFx = { from: f, t0: now() }; }
   else if (k === "crash") st.crash = st.crash === "on" ? "off" : "on";
-  else if (k === "about") st.aboutOpen = !st.aboutOpen;
-  save(); bhRefresh(); renderPanel(); renderSR();
+  else if (k === "about") { st.aboutOpen = !st.aboutOpen; if (st.aboutOpen && BHV === "B") bhMore = true; }
+  else if (k === "more") bhMore = !bhMore; // in memory only
+  save(); bhRefresh(k === "more"); renderPanel(); renderSR();
   if (k === "about" && st.aboutOpen) for (const v of views) { const e = v.ov.querySelector(".stack"); if (e) { e.scrollTop = e.scrollHeight; const sc = e.parentElement; if (sc) sc.scrollTop = sc.scrollHeight; } } // the notice board opens About: bring it into view
 }
 function bhLeave(v) {
+  bhMore = false;
   if (st.reduce || st.still) return navTo("home"); // Reduce Motion and Still water: a dither dissolve out, no walk through the room
   if (BHV === "B") { // the panels travel out of view first, then the room dissolves back to the door, then the walker walks out
     v.leaving = true; v.ov.classList.add("out");
@@ -3600,7 +3614,7 @@ function bhGo(to) {
 // ---------- what a screen reader gets: the controls in their order, in plain words ----------
 function srList(v) {
   const out = [], norm = (t) => (t || "").replace(/\s+/g, " ").trim(), words = (e) => { const l = [...e.querySelectorAll("*")].filter((n) => !n.children.length && n.textContent.trim()); return norm(l.length ? l.map((n) => n.textContent).join(", ") : e.textContent); };
-  for (const e of v.ov.querySelectorAll(".q, .wm, .cap, button[data-go], .srow.ro, .srow.ch .lab, .chs[aria-label]")) {
+  for (const e of v.ov.querySelectorAll(".q, .wm, .cap, button[data-go]:not([aria-hidden=true]), .srow.ro, .srow.ch .lab, .chs[aria-label]")) {
     if (e.matches(".wm, .q")) out.push(["heading", norm(e.textContent)]);
     else if (e.matches(".cap")) out.push(["heading", norm(e.textContent)]);
     else if (e.matches(".lab")) out.push(["group", norm(e.firstChild ? e.firstChild.textContent : e.textContent)]);
@@ -3779,8 +3793,8 @@ function readout() { // #226: per variant, measured from what is drawn
   const cx = cam ? wrapNear(BH_X, cam.x + vw / 2) - cam.x : 0, cy = cam ? base - cam.y : 0;
   let boxes = []; // what a panel must not cover: the walker and the gear, in view art px
   if (BHV === "B") { const L = ilay(vw, vh);
-    o.push(`inside    the room ${vw} × ${vh} art px (${Math.round(vw * k)} × ${Math.round(vh * k)} css); back wall ${L.Wc} × ${L.F}, floor ${vw} × ${vh - L.F}; the walker stands ${L.walker.y - L.F} art px in from the wall`);
-    boxes = [["walker", { x0: L.walker.x - wb.w / 2, x1: L.walker.x + wb.w / 2, y0: L.walker.y - wb.h, y1: L.walker.y }], ...L.jackets.map((j) => ["jacket " + j.name, j]), ["mirror", L.mir], ["window", L.win]].concat(st.about === "house" ? [["notice board", L.board]] : []);
+    o.push(`inside    the room ${vw} × ${vh} art px (${Math.round(vw * k)} × ${Math.round(vh * k)} css); back wall ${L.Wc} × ${L.F}, floor ${vw} × ${vh - L.F}; the walker stands ${L.walker.y - L.F} art px in from the wall, facing the mirror (${L.mir.y1 - L.mir.y0} art px tall, the walker ${wb.h}); jackets ${L.jh} art px tall`);
+    boxes = [["walker", { x0: L.walker.x - wb.w / 2, x1: L.walker.x + wb.w / 2, y0: L.walker.y - wb.h, y1: L.walker.y }], ...L.jackets.map((j) => ["jacket " + j.name, j.sp]), ["mirror", L.mir], ["window", L.win]].concat(st.about === "house" ? [["notice board", L.board]] : []);
   } else if (BHV === "C") { const K = cutaway(); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [x, y] of K.px) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
     o.push(`inside    the cutaway ${x1 - x0 + 1} × ${y1 - y0 + 1} art px (the closed building is ${2 * sm(26) + 1} × ${sm(23) + sm(15) + sm(3)}); the lake in view to its right ${Math.max(0, vw - (cx + x1))} art px wide`);
     const bx = (b) => ({ x0: cx + b.x0, x1: cx + b.x1, y0: cy + b.y0, y1: cy + b.y1 });
@@ -3792,7 +3806,7 @@ function readout() { // #226: per variant, measured from what is drawn
   const panes = rectsArt(v, ".ov [data-g]"), hit = boxes.filter(([, b]) => panes.some((p) => meets(b, p))).map(([n]) => n);
   o.push(st.beat !== "boathouse" ? "covered   (not on Settings)" : `covered   ${hit.length ? hit.join(", ") + " under a frost panel" : "no frost panel covers the walker or any " + (BHV === "A" ? "part of the boathouse" : "gear item")}`);
   const ps = [...v.ov.querySelectorAll("[data-pane]")].map((e) => [e.dataset.pane, +e.dataset.rows || e.querySelectorAll(".srow").length]);
-  o.push(`rows      ${ps.length ? ps.map(([n, c]) => `${n || "pane"} ${c}`).join(" · ") + " = " + ps.reduce((s, [, c]) => s + c, 0) + (BHV === "A" ? " (the walker's three are one row each)" : "") : "(open Settings)"}`);
+  o.push(`rows      ${ps.length ? ps.map(([n, c]) => `${n || "pane"} ${c}`).join(" · ") + " = " + ps.reduce((s, [, c]) => s + c, 0) + (BHV === "A" ? " (the walker's three are one row each)" : "") + (BHV === "B" ? ` · jacket labels ${v.ov.querySelectorAll(".grp.lbl").length} · behind More settings ${(lowRowsHTML().match(/class="srow/g) || []).length} rows, ${bhMore ? "shown" : "folded"}` : "") : "(open Settings)"}`);
   return o.join("\n");
 }
 function startScreen() { let sc = new URLSearchParams(location.search).get("screen"); if (sc === "settings") sc = "boathouse"; if (sc && JUMPS.some(([id]) => id === sc)) jumpTo(sc); else { screenId = st.beat; renderBar(); syncURL(); } }
