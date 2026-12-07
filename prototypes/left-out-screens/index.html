@@ -1837,6 +1837,11 @@ function routeFor(seed, path) { // #221: a fixed route: the baobab, the lighthou
   const first = ["baobab", "lighthouse", "crag"].map((id) => THEMES.find((t) => t.id === id));
   return [...first, ...THEMES.filter((t) => !first.includes(t))].slice(0, SLOTS);
 }
+function routePicks(seed, path) { // #227: the islets in slot order, for the world being built
+  if (PATH2 !== "beyond") return path === 1 ? routeFor(seed, 1) : routeForJourney(seed, path); // swap: the front of the lake again, in a fresh order
+  const a = routeFor(seed, 1).slice(0, BEYOND_BASE), j = routeForJourney(seed, 2); // beyond: the first Path's eight stay; Path 2's five come after, new themes first (there are eleven themes for thirteen islets)
+  return [...a, ...[...j.filter((t) => !a.includes(t)), ...j.filter((t) => a.includes(t))].slice(0, 5)];
+}
 function routeForJourney(seed, path) { // the islets in walking order: a fresh order for every Path, never opening on the islet the last one opened on
   let prev = null, order = null;
   for (let p = 1; p <= path; p++) { order = shuffle(THEMES, rng(seed * 7919 + 1 + (p - 1) * 104729)); if (order[0] === prev) order.push(order.shift()); prev = order[0]; }
@@ -1847,7 +1852,9 @@ function routeForJourney(seed, path) { // the islets in walking order: a fresh o
 // Left to right, and round again: the landing (Settings, About, and the Recap: we come ashore here), the pond (home),
 // today's lily (Probes), then eight themed islets joined by bridges (a Path walks from one to the next), then a last
 // jetty to the shore, which is the landing again. The islets and their order are drawn from the Inquiry's seed and the Path.
-const WY = 480, SLOTS = 8, PIER = [1090, 1160], LAND_X = 420;
+const PATH2 = (new URLSearchParams(location.search).get("path2") || "swap") === "beyond" ? "beyond" : "swap"; // #227: a second Path, swap: the islets take its fresh order while out of view; beyond: its islets lie further along the lake, the first Path's stay
+const BEYOND_BASE = 8; // beyond: Path 2's first islet is the ninth, past the eight steps a Path may take
+const WY = 480, SLOTS = PATH2 === "beyond" ? BEYOND_BASE + 5 : 8, PIER = [1090, 1160], LAND_X = 420;
 let STEP = 262, HW = 84, ROUTE_X0 = 1330; // #221: per variant (applyVariant); C draws the islets and bridges 1.5x wider
 const TODAY = { x: 1040, y: WY + 94 }, MOOR = { x: 680, y: WY + 40 }, DROP = { x: 640, y: WY + 132 };
 const slotX = (k) => ROUTE_X0 + k * STEP;
@@ -1887,7 +1894,7 @@ function buildShore(season, seed, path) { // the world key below includes st.bd
   const JET = RD ? jettyV : jetty, BRS = RD ? BRIDGES_V : BRIDGES, DKS = RD ? DECK_V : DECK, ISL = RD ? ISLETS_V : ISLETS; // #221: B and C draw with the redraw
   JET(g, PIER[0], PIER[1], WY - 6);
   g.bed = null; if (RD && BD() === "B") forestHomeV(g, P); else HOME[BD()].build(g, P); // this prototype: home's backdrop
-  const picks = routeFor(seed, path), edge = Math.round(HW * .82); // bridges first, so each islet's banks cover its ends
+  const picks = routePicks(seed, path), edge = Math.round(HW * .82); // bridges first, so each islet's banks cover its ends
   picks.forEach((t, k) => (BRS[t.bridge] || BRIDGES[t.bridge])(g, k ? slotX(k - 1) + edge : PIER[1], slotX(k) - edge, P));
   JET(g, slotX(SLOTS - 1) + edge, W - 140, WY - 6); // ashore: the last walk is a plain jetty to the landing
   // the walk: the row a walker's feet stand on, all the way round (bank, pier, decks, islet tops, the last jetty)
@@ -2089,6 +2096,7 @@ const st = { sound: "on", stillMode: "system", crash: "off", about: "pane", sr: 
   introrow: "normal", path2: "swap", webscale: "1.5", risk: "self", region: "eu",
   picks: [], only: "", count: "1-2", typed: {}, sent: {}, waterline: "one", dragonfly: "far", focus: "dim", sky: "low", evening: "moon", awater: "lighter" };
 try { Object.assign(st, JSON.parse(localStorage.getItem("boathouse") || "{}")); } catch {}
+st.path2 = PATH2; // the URL is the knob (it sets how many islets are drawn)
 for (const [k, val] of new URLSearchParams(location.search)) if (k in st && typeof st[k] !== "object") st[k] = typeof st[k] === "number" ? +val : typeof st[k] === "boolean" ? val === "1" : val; // e.g. ?device=real&beat=p2
 { const q = new URLSearchParams(location.search); if (q.get("rm") === "1") st.reduce = true; if (q.get("rm") === "0") st.reduce = false;
   if (q.get("still") === "1") { st.still = true; st.stillMode = "on"; } else st.still = st.stillMode === "on"; if (st.about !== "house") st.about = "pane"; st.aboutOpen = false; } // #226: ?rm=1 Reduce Motion, ?still=1 Still water
@@ -2115,14 +2123,16 @@ const slotK = (b) => stepK(b) || (b === "end" ? STEPS + 1 : 0); // the islet: a 
 const INQ = (b) => b === "problem" || b === "probes" || slotK(b) > 0 || b === "recap"; // the Inquiry screens: Help, reading mode
 const KNOWN = (b) => beats().includes(b) || b === "boathouse"; // round 2: the boathouse (Settings) is a screen off home, not a beat of the Inquiry
 const LABEL = (b) => isWel(b) ? "Welcome " + b.slice(1) + " of 6" : ({ mysa: "Make yourself at home", ainotice: "AI notice (18+)", privacy: "Privacy", signin: "Sign-in", region: "Region", home: "Home", problem: "Problem", probes: "Probes", recap: "Recap", boathouse: "Settings (the boathouse)" })[b]
-  || (b === "end" ? "The Path's end · " : "Step " + b.slice(1) + " · ") + world().themes[slotK(b) - 1].name;
+  || (b === "end" ? "The Path's end · " : "Step " + b.slice(1) + " · ") + world().themes[SB() + slotK(b) - 1].name;
 const SHORT = (b) => isWel(b) ? "W" + b.slice(1) : isIntro(b) ? LABEL(b) : stepK(b) ? "Step " + b.slice(1) : b === "end" ? "End" : LABEL(b);
 if (narrow()) st.device = "real";
 if (!KNOWN(st.beat)) st.beat = "home";
 
 let G = null; const worlds = new Map(); // round 2: worlds cached by key, so a season can dissolve into the other one
-const wKey = (season) => [VARIANT + (DRIFT() ? "drift" : ""), season, st.seed, st.path, BD(), st.sky, st.arm].join(); // #221: keyed by the variant too, so a switch never reuses a world built at the other size
-function worldFor(season) { const k = wKey(season); let g = worlds.get(k); if (!g) { g = buildShore(season, st.seed, st.path); worlds.set(k, g); if (worlds.size > 8) worlds.delete(worlds.keys().next().value); } return g; }
+const pathKey = () => PATH2 === "beyond" ? 1 : st.path; // beyond draws one long lake for both Paths; swap draws the Path's own
+const SB = () => PATH2 === "beyond" && st.path === 2 ? BEYOND_BASE : 0; // the first islet's slot for the Path on show
+const wKey = (season) => [VARIANT + (DRIFT() ? "drift" : ""), season, st.seed, pathKey(), BD(), st.sky, st.arm].join(); // #221: keyed by the variant too, so a switch never reuses a world built at the other size
+function worldFor(season) { const k = wKey(season); let g = worlds.get(k); if (!g) { g = buildShore(season, st.seed, pathKey()); worlds.set(k, g); if (worlds.size > 8) worlds.delete(worlds.keys().next().value); } return g; }
 function world() { const g = worldFor(SEA()); if (G !== g) { G = g; drawMapBase(); } return g; }
 function prebuild() { const o = SEA() === "spring" ? "autumn" : "spring", v = VARIANT; if (!worlds.has(wKey(o))) (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(() => { if (VARIANT === v) worldFor(o); }); } // the other season, built when idle
 
@@ -2300,7 +2310,7 @@ const SEATS = {
   ghat: { dx: -7, y: WY - 12, sit: "the ghat's steps, between the chhatris" },
   chalet: { dx: 40, y: WY - 26, sit: "on the woodpile" },
 };
-function seatFor(k) { const t = world().themes[k - 1], s = (RD && world().seats && world().seats[k - 1]) || SEATS[t.id]; return { kind: "sit", x: slotX(k - 1) + s.dx, y: s.y, ground: !!s.ground }; }
+function seatFor(k) { k += SB(); const t = world().themes[k - 1], s = (RD && world().seats && world().seats[k - 1]) || SEATS[t.id]; return { kind: "sit", x: slotX(k - 1) + s.dx, y: s.y, ground: !!s.ground }; }
 function spot(b) { // where the walker is at rest on each screen; none during the welcome
   const k = slotK(b);
   if (b === "home" && COVE()) return homeSpot(); // #219: on the grass (A), at the table (B), or in the tied boat (C)
@@ -2735,9 +2745,10 @@ function zoneFor(v, panes) { // the hide mask (never draw a traveller behind a p
 function lifeInstances() { // the lives that stay in place, with their world anchors (deterministic, so their clocks persist)
   const out = [];
   if (HAS("reeds")) for (let k = 0; k < SLOTS; k++) for (const sd of [-1, 1]) { const h = hash2(k, sd + 3, 211); out.push({ id: `reeds${k}${sd}`, kind: "reeds", x: slotX(k) + sd * (HW - 4 + Math.round(h * 8)), y: WY + 2, w: 12, h: 16, seed: k * 7 + sd + 9, mean: 0 }); }
-  if (HAS("frog")) out.push({ id: "frog", kind: "frog", x: slotX(0) + HW - 12, y: WY + 1, w: 16, h: 10, mean: LIFE_INFO.frog.mean });
-  if (HAS("gulls")) out.push({ id: "gulls", kind: "gulls", x: slotX(1) + HW - 26, y: WY + 1, w: 24, h: 10, mean: LIFE_INFO.gulls.mean });
-  if (HAS("heron")) out.push({ id: "heron", kind: "heron", x: slotX(2) - HW + 16, y: WY + 3, w: 16, h: 30, mean: LIFE_INFO.heron.mean });
+  const b0 = SB(); // #227: the three lives sit on the islets of the Path on show
+  if (HAS("frog")) out.push({ id: "frog", kind: "frog", x: slotX(b0) + HW - 12, y: WY + 1, w: 16, h: 10, mean: LIFE_INFO.frog.mean });
+  if (HAS("gulls")) out.push({ id: "gulls", kind: "gulls", x: slotX(b0 + 1) + HW - 26, y: WY + 1, w: 24, h: 10, mean: LIFE_INFO.gulls.mean });
+  if (HAS("heron")) out.push({ id: "heron", kind: "heron", x: slotX(b0 + 2) - HW + 16, y: WY + 3, w: 16, h: 30, mean: LIFE_INFO.heron.mean });
   return out;
 }
 const SIZEK = (long) => (st.lifeSize === "floor" ? Math.max(1, 20 / long) : 1); // the sheet's floor: a creature at least 20 px on its long side
@@ -2900,7 +2911,7 @@ function frameRaw(beat) {
   if (beat === "boathouse") return { x: BH_X + 50, share: .4 }; // level with home: the door left of centre, the beach in view
   if (beat === "problem" || beat === "probes") return { x: TODAY.x + 6, share: .6 };
   if (beat === "recap") return { x: LAND_X + 40, share: .76 };
-  return { x: slotX(Math.min(SLOTS, slotK(beat)) - 1), share: .44 };
+  return { x: slotX(SB() + Math.min(STEPS + 1, slotK(beat)) - 1), share: .44 };
 }
 function cameraRaw(g, beat, d, sc) {
   const f = frameFor(beat), at = d.cls !== "phone" ? Math.max(f.share * sc.vh, sc.vh - (1 - f.share) * REF_H) : f.share * sc.vh;
@@ -3249,8 +3260,10 @@ function placeLandBoat(v) { // round 3: the Recap's boat sits at the very bottom
 }
 function setScreen(v, beat, animate, dir = "") {
   placeLandBoat(v);
-  const g = world(), raw = cameraFor(g, beat, v.d, v.sc), from = v.cam, prevHTML = v.html, prevBeat = v.beat;
-  const to = from ? { x: wrapNear(raw.x, from.x), y: raw.y } : raw; // the shorter way round the loop
+  const g = world(), raw = cameraFor(g, beat, v.d, v.sc), prevHTML = v.html, prevBeat = v.beat;
+  let from = v.cam, to = from ? { x: wrapNear(raw.x, from.x), y: raw.y } : raw; // the shorter way round the loop
+  const onLake = (b) => b === "probes" || b === "problem" || !!slotK(b);
+  if (from && PATH2 === "beyond" && SB() > 0 && onLake(beat) && onLake(v.beat)) { from = { x: mod(from.x), y: from.y }; to = { x: mod(raw.x), y: raw.y }; } // #227 beyond: Path 2's islets lie further along, so the pan goes along the lake, not back round the loop
   const finishing = !!from && animate && beat === "recap" && prevBeat === "probes";
   const wasIn = v.bhs === "in"; // #226: the boathouse's inside is a resting state (bhs) with a dissolve (bhfx) between it and outside
   if (!(v.bhfx && v.bhfx.dir < 0 && animate)) { v.bhfx = null; v.bhs = !animate && inRoom(beat) ? "in" : "out"; }
@@ -3783,7 +3796,7 @@ function renderPanel() {
     rowEl("Size", ["S", "M", "L"].map((s, i) => pchip(s, st.size === s, () => set("size", s), [14, 18, 24][i] + " px tall"))));
   $("inqUi").replaceChildren(
     rowEl("Seed", [1, 2, 3, 4, 5].map((s) => pchip(String(s), st.seed === s, () => set("seed", s, true))).concat(pchip("New seed", st.seed > 5, () => set("seed", 6 + Math.floor(Math.random() * 1e6), true), st.seed > 5 ? String(st.seed) : ""))),
-    rowEl("Islets", g.themes.slice(0, STEPS + 1).map((t, k) => pchip(`${k + 1} ${t.name}`, slotK(st.beat) === k + 1, () => { rowing = false; navTo(k < STEPS ? "p" + (k + 1) : "end", true); }, k < STEPS ? SEATS[t.id].sit : "the Path's end"))));
+    rowEl("Islets", g.themes.slice(SB(), SB() + STEPS + 1).map((t, k) => pchip(`${k + 1} ${t.name}`, slotK(st.beat) === k + 1, () => { rowing = false; navTo(k < STEPS ? "p" + (k + 1) : "end", true); }, k < STEPS ? SEATS[t.id].sit : "the Path's end"))));
   $("devSec").hidden = narrow();
   $("devices").replaceChildren(rowEl("Device", [{ id: "real", name: "This screen" }].concat(DEVICES).map((d) => pchip(d.name, st.device === d.id, () => set("device", d.id, true)))));
   $("rules").innerHTML = JUDGE.map((x) => `<li>${x}</li>`).join("");
@@ -3794,7 +3807,7 @@ function renderStats() {
   const clock = m === "full" ? "×" + (rd ? .5 : 1) + " real time" : m === "reduce" ? "stopped (glints cycle slowly, ×" + (rd ? .5 : 1) + ")" : "frozen";
   $("stats").textContent = `beat         ${st.beat} · ${LABEL(st.beat)}\nmotion       ${m}${helpOpen ? " (Help is open)" : ""}\npalette row  ${rowName()}${palFx ? ", dissolving from " + palFx.from : ""} · ${SEASONS[SEA()].name}${seasonFx ? ", dissolving from " + seasonFx.from : ""}\nreading mode ${rd ? "on" : "off"}${st.reading === "off" ? " (turned off in the panel)" : ""}, frost ${rd ? 72 : 55}%\nclock        ${clock}; T ${T.toFixed(1)} s\nwater        8 fps, a ripple every ${(2 * Math.PI / (RIPPLE * 8) / (rd ? .5 : 1)).toFixed(1)} s; glints ${m === "full" ? 4 * (rd ? .5 : 1) : m === "reduce" ? 1 * (rd ? .5 : 1) : 0} fps, bob 2 fps\npaint        ${paintFps} fps measured\nreply        ${r > now() ? "out, lands in " + (r - now()).toFixed(1) + " s" : "landed"}\n`
     + (v ? `device       ${v.d.name}, art px = ${v.sc.k} device px, sees ${v.sc.vw}×${v.sc.vh}\n` : "")
-    + `world        ${g.W} × ${g.H} art px, a loop; the Path's islets: ${g.themes.slice(0, STEPS + 1).map((t) => t.name).join(", ")}`;
+    + `world        ${g.W} × ${g.H} art px, a loop; the Path's islets: ${g.themes.slice(SB(), SB() + STEPS + 1).map((t) => t.name).join(", ")}`;
 }
 setInterval(() => { paintFps = paintCount; paintCount = 0; if (!$("panel").hidden) renderStats(); }, 1000);
 const mapEl = $("map"); let mapBase = null, mapKey = "";
