@@ -1,10 +1,11 @@
+<!-- PROTOTYPE for #227 (throwaway, lives on prototype/left-out-screens, never merged; built on prototype/boathouse, #226): the screens the journey left out, at the closer framing: the intro after the welcome (A on the landing, B Make yourself at home in the boathouse room, C a walk along the shore), the Step-out, a second Path (swap or beyond) and the wide web layout. Copy marked DRAFT is mine, not the sheet's. -->
 <!-- PROTOTYPE for #226 (throwaway, lives on prototype/boathouse, never merged; built on prototype/home-cove, #219): what is behind the boathouse door, and where do Settings' rows live? A the lake stays (the walker goes in and is gone, every row a pane over the world), B a drawn interior (a dither dissolve into a room: gear in the room, the other rows in one pane column), C a cutaway (the camera pans, the near wall lifts, the lake stays in view). ?variant=A|B|C (B is the default), ?about=pane|house, ?rm=1, ?still=1, ?sr=1, ?screen=settings, ?bar=0. -->
 <!-- PROTOTYPE for #219 (throwaway, lives on prototype/home-cove, never merged; built on prototype/light, #213): at home's cove, where does the walker wait (A on the grass by the tied boat, B at a small table on the grass, C already in the tied boat), and do the right arm's small lives sit close enough to be noticed without pulling the eye from the lilies? ?variant=A|B|C, ?arm=far|near|nearer, ?life=0|1, ?screen=, ?bar=0. -->
 <!-- PROTOTYPE for #213 (the art direction's second rule sheet): how is light made? A in-palette light with rules, B a smooth light pass over the indexed frame, C A plus a smooth glow in the sky only. Also the islet life's contrast (an outline in its own darkest step and a lit edge). Throwaway: lives on prototype/light, never merged. Built on prototype/life (#210). -->
 <!-- PROTOTYPE for #210 (life in the world under "far and slow"). Throwaway: lives on prototype/life, never merged. Built on prototype/closer-framing (#221), variant C's art. -->
 <!-- PROTOTYPE for #221 (throwaway, never merge): should the pixel world be framed closer, every subject about 1.5x larger at the same 320 art px across, and does redrawing the art as shaded volumes fix what looks wrong today? -->
 <meta charset="utf-8">
-<title>Boathouse</title>
+<title>Left-out screens</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-visual">
 <meta name="claude:viewport-fit-sides" content="cover">
 <!--
@@ -253,8 +254,8 @@
   .ov.out .hit { opacity: 0; pointer-events: none; }
   @keyframes inUp { from { transform: translateY(-130%); } } @keyframes outUp { to { transform: translateY(-130%); } }
   @keyframes inDown { from { transform: translateY(130%); } } @keyframes outDown { to { transform: translateY(130%); } }
-  @keyframes inL { from { transform: translateX(-130%); } } @keyframes outL { to { transform: translateX(-130%); } }
-  @keyframes inR { from { transform: translateX(130%); } } @keyframes outR { to { transform: translateX(130%); } }
+  @keyframes inL { from { transform: translateX(min(-130%, -100vw)); } } @keyframes outL { to { transform: translateX(min(-130%, -100vw)); } }
+  @keyframes inR { from { transform: translateX(max(130%, 100vw)); } } @keyframes outR { to { transform: translateX(max(130%, 100vw)); } } /* #227: a narrow label travels the whole way out too */
   #srview { position: fixed; inset: 0 0 auto 0; bottom: 0; z-index: 18; overflow-y: auto; background: #fbfbf8; color: #15171d; padding: 18px 16px 90px; font: 15px/1.5 var(--body); }
   #srview h1 { font: 700 20px/1.2 var(--body); margin: 0 0 8px; } #srview p { max-width: 60ch; margin: 0 0 10px; } #srview ol { margin: 0; padding-left: 26px; } #srview li { margin-bottom: 4px; } #srview li b { font: 600 12px var(--mono); text-transform: uppercase; color: #5a6070; margin-right: 6px; }
 
@@ -931,7 +932,14 @@ const BHVS = { // #226: what is behind the boathouse door
   C: { label: "C (A cutaway: the near wall lifts, the lake stays in view)", short: "a cutaway" },
 };
 const BKEYS = Object.keys(BHVS);
-let BHV = (new URLSearchParams(location.search).get("variant") || "B").toUpperCase(); if (!BHVS[BHV]) BHV = "B";
+let BHV = "B"; // #227: Settings keeps #226's B (the drawn room); ?variant= now picks the intro's variant (IV below), and the boathouse room is also where B's "Make yourself at home" happens
+const IVS = { // #227: the intro after the welcome
+  A: { label: "A (On the landing: the camera stays still, the walker stands on the arm)", short: "on the landing" },
+  B: { label: "B (Make yourself at home in the boathouse room, the rest on the landing)", short: "in the boathouse" },
+  C: { label: "C (A walk along the shore: a short level pan right per step)", short: "a shore walk" },
+};
+const IKEYS = Object.keys(IVS);
+let IV = (new URLSearchParams(location.search).get("variant") || "A").toUpperCase(); if (!IVS[IV]) IV = "A";
 let ZS = 1, RD = true, DET = false, DET2 = false; // set by applyVariant: the art scale, redrawn or not, C's extra detail, and D's further level
 const sm = (v) => Math.round(v * ZS); // an art length at this variant's scale
 const LIT = (() => { const v = [-.58, -.64, .5], n = Math.hypot(...v); return v.map((a) => a / n); })(); // the light: from the upper left, a little toward us
@@ -2070,11 +2078,15 @@ const JUDGE = [
 ];
 const WEL = ["w1", "w2", "w3", "w4", "w5", "w6"], STEPS = 4; // the Path is fixed at four steps; the fifth islet is where it ends
 const isWel = (b) => WEL.includes(b);
+const INTRO = ["mysa", "ainotice", "privacy", "signin", "region"]; // #227: Make yourself at home, the AI notice with the 18+ confirmation, privacy, sign-in, region (new Accounts only)
+const isIntro = (b) => INTRO.includes(b);
+const inRoom = (b) => b === "boathouse" || (IV === "B" && b === "mysa"); // the screens that live in the drawn room
 
 // ================= state =================
 const narrow = () => matchMedia("(max-width: 820px)").matches;
 const st = { sound: "on", stillMode: "system", crash: "off", about: "pane", sr: false, aboutOpen: false, beat: "home", arm: "far", life: 1, older: 1, contrast: "shadow", lifeSize: "floor", device: "p8", season: matchMedia("(prefers-color-scheme: dark)").matches ? "autumn" : "spring", reduce: matchMedia("(prefers-reduced-motion: reduce)").matches, still: false, reading: "auto",
   seed: 1, path: 1, size: "M", latency: 3, finishPan: 5, cues: "big", figure: "woman", coat: "rose", skin: 2, bd: "B", reach: 0, done: 0, begun: false, walked: false, finished: false,
+  introrow: "normal", path2: "swap", webscale: "1.5", risk: "self", region: "eu",
   picks: [], only: "", count: "1-2", typed: {}, sent: {}, waterline: "one", dragonfly: "far", focus: "dim", sky: "low", evening: "moon", awater: "lighter" };
 try { Object.assign(st, JSON.parse(localStorage.getItem("boathouse") || "{}")); } catch {}
 for (const [k, val] of new URLSearchParams(location.search)) if (k in st && typeof st[k] !== "object") st[k] = typeof st[k] === "number" ? +val : typeof st[k] === "boolean" ? val === "1" : val; // e.g. ?device=real&beat=p2
@@ -2085,8 +2097,10 @@ let rowing = false; // the row home is playing
 let helpOpen = false; // the Help sheet: the Inquiry is paused, the world on the Still water row
 const save = () => { try { localStorage.setItem("boathouse", JSON.stringify(st)); } catch {} };
 const replyAt = {}; // beat → when its mock reply lands (seconds), set by Begin and Submit
-const motion = () => helpOpen || st.still ? "still" : st.reduce ? "reduce" : "full";
-const rowName = () => helpOpen || st.still ? "still" : st.focus === "dim" && isWel(st.beat) ? "guide" : "normal"; // palette precedence here: Help (the Still water row) > the Still water setting > the welcome's focus (Guide) > Normal
+let stepOut = null; // #227: the Step-out is up: { beat, risk }; the camera holds where it is, the palette is the Step-out row and everything is frozen
+const motion = () => stepOut || helpOpen || st.still ? "still" : st.reduce ? "reduce" : "full";
+const introGuide = () => isIntro(st.beat) && st.introrow === "guide" && !(inRoom(st.beat) && views[0] && views[0].bhs === "in"); // #227: ?introrow=guide dims the world on the intro screens too (not inside the room: nothing there is lit, so nothing is left to keep)
+const rowName = () => stepOut ? "stepout" : helpOpen || st.still ? "still" : st.focus === "dim" && isWel(st.beat) || introGuide() ? "guide" : "normal"; // palette precedence here: Help (the Still water row) > the Still water setting > the welcome's focus (Guide) > Normal
 const litOf = (row) => row === "guide" ? "normal" : row; // round 2: the welcome's lily, its rings, stone and flower stay on the Normal row while the rest is on the Guide row
 let springHold = false; // round 2: the welcome always plays in spring; an autumn setting arrives home in spring and dissolves once the pan has landed
 const SEA = () => isWel(st.beat) || springHold ? "spring" : st.season; // the season on screen
@@ -2095,14 +2109,14 @@ const now = () => performance.now() / 1000;
 const cueAt = {}; // beat → when its cues started; a beat already played, or gone back to, shows its end state (a cue is never replayed)
 function enterCues(beat) { if (!(beat in cueAt)) cueAt[beat] = now(); else cueAt[beat] = -1e9; }
 const ct = (beat) => st.still || !(beat in cueAt) ? 1e9 : now() - cueAt[beat];
-const beats = () => [...WEL, "home", "problem", "probes", ...Array.from({ length: STEPS }, (_, i) => "p" + (i + 1)), "end", "recap"];
+const beats = () => [...WEL, ...INTRO, "home", "problem", "probes", ...Array.from({ length: STEPS }, (_, i) => "p" + (i + 1)), "end", "recap"];
 const stepK = (b) => /^p\d+$/.test(b || "") ? +b.slice(1) : 0; // a Path step (not "probes", not "problem")
 const slotK = (b) => stepK(b) || (b === "end" ? STEPS + 1 : 0); // the islet: a step's own, or the fifth for the Path's end
 const INQ = (b) => b === "problem" || b === "probes" || slotK(b) > 0 || b === "recap"; // the Inquiry screens: Help, reading mode
 const KNOWN = (b) => beats().includes(b) || b === "boathouse"; // round 2: the boathouse (Settings) is a screen off home, not a beat of the Inquiry
-const LABEL = (b) => isWel(b) ? "Welcome " + b.slice(1) + " of 6" : ({ home: "Home", problem: "Problem", probes: "Probes", recap: "Recap", boathouse: "Settings (the boathouse)" })[b]
+const LABEL = (b) => isWel(b) ? "Welcome " + b.slice(1) + " of 6" : ({ mysa: "Make yourself at home", ainotice: "AI notice (18+)", privacy: "Privacy", signin: "Sign-in", region: "Region", home: "Home", problem: "Problem", probes: "Probes", recap: "Recap", boathouse: "Settings (the boathouse)" })[b]
   || (b === "end" ? "The Path's end · " : "Step " + b.slice(1) + " · ") + world().themes[slotK(b) - 1].name;
-const SHORT = (b) => isWel(b) ? "W" + b.slice(1) : stepK(b) ? "Step " + b.slice(1) : b === "end" ? "End" : LABEL(b);
+const SHORT = (b) => isWel(b) ? "W" + b.slice(1) : isIntro(b) ? LABEL(b) : stepK(b) ? "Step " + b.slice(1) : b === "end" ? "End" : LABEL(b);
 if (narrow()) st.device = "real";
 if (!KNOWN(st.beat)) st.beat = "home";
 
@@ -2290,9 +2304,13 @@ function seatFor(k) { const t = world().themes[k - 1], s = (RD && world().seats 
 function spot(b) { // where the walker is at rest on each screen; none during the welcome
   const k = slotK(b);
   if (b === "home" && COVE()) return homeSpot(); // #219: on the grass (A), at the table (B), or in the tied boat (C)
+  if (isIntro(b)) return introSpot(b);
   if (b === "boathouse") { if (!COVE()) return { kind: "stand", x: BH_X }; const d = coveGeo().bh; return { kind: "door", x: d.x + (BHV === "C" ? C_REST : 0), y: d.y }; } // #226: C's walker stands inside the cutaway, at the pegs // at the boathouse door, stepping in
   return b === "home" ? { kind: "boat", x: MOOR.x, y: MOOR.y } : b === "problem" || b === "probes" ? { kind: "stand", x: STAND_X } : k ? seatFor(k) : b === "recap" ? { kind: "boat", x: WORLD_W + LANDBOAT.x, y: LANDBOAT.y } : null;
 }
+const LAND_SPOT_X = 424, STOPS = [424, 460, 496, 532, 568]; // #227: where the walker stands on the left arm on the landing (A, and B after the room), and C's five stops along the shore, art px
+function landSpot(x, dir = 1) { return { kind: "door", x, y: COVE() ? coveGeo().shore(x) - sm(5) : WY - 8, dir, land: true }; } // a walker standing on the arm (the door kind is the walk-on-the-arm one)
+function introSpot(b) { const i = INTRO.indexOf(b); if (IV === "B" && b === "mysa") return spot("boathouse"); return landSpot(IV === "C" ? STOPS[i] : LAND_SPOT_X); }
 const onPath = (b) => b === "problem" || b === "probes" || slotK(b) > 0;
 // ---- #219: home's rest and home's moves. The walker waits on the grass (A), at the table (B) or in the tied boat (C). Every move that
 // starts or ends at home is a plan of short segments: sitting, standing, walking (#211: 8 frames at 8 fps, the pace set by the stride,
@@ -2367,18 +2385,18 @@ function drawWalker(out, v) {
   const at = (s, fade = 1) => { if (!s) return;
     if (s.kind === "seat" || s.home) return rest(s, fade);
     if (s.kind === "boat") boat(s.x, s.y, false, fade);
-    else if (s.kind === "door") { if (COVE()) empty(); fig(s.x, s.y, walkerPx(h, 0, -1), fade); }
+    else if (s.kind === "door") { if (COVE()) empty(); fig(s.x, s.y, walkerPx(h, 0, s.dir || -1), fade); }
     else if (s.kind === "sit") out.push({ x: s.x, y: s.y, px: sitterPx(h, s.ground, v.headDx || 0), bob: false, refl: true, fade, tag: "walker" });
     else out.push({ x: s.x, y: Math.round(walkAt(s.x)), px: walkerPx(h, 0, 1), bob: false, refl: true, fade, tag: "walker" }); };
   if (isWel(v.beat)) return empty(); // no walker during the welcome: the boat waits empty at its mooring
   const tk = mv && mv.token, mode = tk ? tk.mode : "";
-  if (!tk && mv && v.beat === "home" && isWel(v.prevBeat)) { const p = clamp((performance.now() - mv.t0) / mv.dur, 0, 1); return at(spot("home"), q8(p)); } // arriving home from the welcome: the walker dissolves in at their rest
+  if (!tk && mv && (v.beat === "home" || isIntro(v.beat)) && isWel(v.prevBeat)) { const p = clamp((performance.now() - mv.t0) / mv.dur, 0, 1); return at(spot("home"), q8(p)); } // arriving home from the welcome: the walker dissolves in at their rest
   if (onPath(v.beat) && mode !== "row") out.push({ x: PIERBOAT.x, y: PIERBOAT.y, px: boatPx(-1, false), bob: true, i: 2 }); // the boat waits at the pier while the Path is walked
-  if (!tk) { if (COVE() && v.beat === "boathouse") empty();
+  if (!tk) { if (COVE() && inRoom(v.beat)) empty();
     if (v.beat === "boathouse" && BHV === "A") { const f = 1 - bhOpen(v); if (f > 0) at(spot(v.beat), f); return; } // #226 A: the walker is inside, gone from view; they fade as the door's light comes up
-    return at(spot(v.beat)); }
+    return at(spot(v.beat), isIntro(v.beat) && isWel(v.prevBeat) && v.arrived != null ? q8((now() - v.arrived) / .8) : 1); } // #227: on the landing the walker dissolves in as the welcome ends
   const p = clamp((performance.now() - mv.t0) / mv.dur, 0, 1);
-  if (mv.style !== "pan") { if (COVE() && (v.beat === "boathouse" || tk.a.kind === "door") && !(tk.b.home)) empty(); return at(tk.b, q8(p)); }
+  if (mv.style !== "pan") { if (COVE() && (inRoom(v.beat) || tk.a.kind === "door") && !(tk.b.home)) empty(); return at(tk.b, q8(p)); }
   if (mode === "far") return p < .25 ? at(tk.a, 1 - Math.ceil(p / .25 * 8) / 8) : p > .75 ? at(tk.b, q8((p - .75) / .25)) : null;
   if (tk.plan) { // #219: home's moves
     const P = tk.plan, t = p * P.total, s = P.segs.find((x) => t < x.t0 + x.d) || P.segs[P.segs.length - 1], u = clamp((t - s.t0) / s.d, 0, 1);
@@ -2394,6 +2412,9 @@ function drawWalker(out, v) {
   }
   const e = rowing && v.beat === "home" ? smooth(p) : ease(p);
   if (mode === "row") { const bx = lerp(tk.src.x, tk.dst.x, e); return boat(bx, coveRowY(bx, lerp(tk.src.y, tk.dst.y, e)), true, 1, Math.sign(tk.dst.x - tk.src.x) || 1); }
+  if (tk.a.kind === "door" && tk.b.kind === "door") { // #227: a walk along the arm at the walk's own pace (36 art px/s), the camera easing over it
+    const ax = lerp(tk.a.x, tk.b.x, p), dr = Math.sign(tk.b.x - tk.a.x) || 1, fr = full ? Math.floor(Math.abs(ax - tk.a.x) / (Math.max(3, h * .32) / 2)) % 8 : 0;
+    if (COVE()) empty(); return fig(ax, coveGeo().shore(ax) - sm(5), walkerPx(h, fr, dr), tk.a.fadeIn ? q8(p * 4) : 1); }
   const x = lerp(tk.a.x, tk.b.x, e), dir = Math.sign(tk.b.x - tk.a.x) || 1, frame = full ? Math.floor(Math.abs(x - tk.a.x) / (Math.max(3, h * .32) / 2)) % 8 : 0; // the Path's walks: 8 frames by ground covered (their pace is the camera's, #208)
   out.push({ x: Math.round(x), y: Math.round(walkAt(x)), px: walkerPx(h, frame, dir), bob: false, refl: true, tag: "walker" });
 }
@@ -2642,7 +2663,7 @@ function scene(v) {
   homeDetails(out);
   homeLily(out, v);
   if (isWel(beat)) welcomeLily(out, WEL.indexOf(beat), ct(beat));
-  else if (beat === "home" && v.move && isWel(v.prevBeat)) welcomeLily(out, WEL.indexOf(v.prevBeat), 1e9); // kept while the camera pans home
+  else if (isIntro(beat) || beat === "home" && v.move && (isWel(v.prevBeat) || isIntro(v.prevBeat))) welcomeLily(out, isIntro(beat) || isIntro(v.prevBeat) ? 5 : WEL.indexOf(v.prevBeat), 1e9); // kept on the intro's screens and while the camera pans home
   if (beat === "probes" || beat === "recap" || slotK(beat)) todayLily(out, beat);
   const cues = [], side = waitCues(v, cues); v.headDx = side && !v.move ? side : 0; // round 2: the wait's koi and dragonfly
   bhSprites(out, v); homeProps(out, v, "back"); drawWalker(out, v); homeProps(out, v, "front"); out.push(...cues);
@@ -2874,6 +2895,7 @@ function frameFor(beat) {
 }
 function frameRaw(beat) {
   if (isWel(beat)) return { x: WLILY.x, share: .56 }; // the welcome: on the landing, the camera still, its lily centred under the words
+  if (isIntro(beat)) return IV === "B" && beat === "mysa" ? { x: BH_X + 50, share: .4 } : IV === "C" ? { x: STOPS[INTRO.indexOf(beat)] + 40, share: .56 } : { x: WLILY.x, share: .56 }; // #227: A and B's rest: on the landing, still; B's first: the door; C: along the arm
   if (beat === "home") return { x: 720, share: .4 };
   if (beat === "boathouse") return { x: BH_X + 50, share: .4 }; // level with home: the door left of centre, the beach in view
   if (beat === "problem" || beat === "probes") return { x: TODAY.x + 6, share: .6 };
@@ -2907,7 +2929,7 @@ const Bt = (cls, inner, go, attr = "") => `<button type="button" class="g ${cls}
 const capg = (t) => Gp("capg", P_("cap", t));
 const topbar = (c, left, right = "") => `<div class="top" style="top:${c.top + 8}px">${left}<span style="flex:1"></span>${right}</div>`;
 const fwdOf = (b) => { const k = slotK(b); return k && k <= STEPS ? (k < STEPS ? "p" + (k + 1) : "end") : null; }; // › never reaches the Recap
-const BACK = (b) => isWel(b) ? (b === "w1" ? null : WEL[WEL.indexOf(b) - 1]) : b === "problem" ? "home" : b === "p1" ? "probes" : stepK(b) ? "p" + (stepK(b) - 1) : b === "end" ? "p" + STEPS : null;
+const BACK = (b) => isWel(b) ? (b === "w1" ? null : WEL[WEL.indexOf(b) - 1]) : isIntro(b) ? (b === "mysa" ? "w6" : INTRO[INTRO.indexOf(b) - 1]) : b === "problem" ? "home" : b === "p1" ? "probes" : stepK(b) ? "p" + (stepK(b) - 1) : b === "end" ? "p" + STEPS : null;
 const sideNav = (c, beat) => { const y = Math.round(c.H / 2), f = fwdOf(beat);
   return `<button type="button" class="g side" data-g data-go="back" aria-label="Back" style="left:4px;top:${y}px">‹</button>`
     + (f && !c.pend && beats().indexOf(f) <= st.reach ? `<button type="button" class="g side" data-g data-go="fwd" aria-label="Forward" style="right:4px;top:${y}px">›</button>` : ""); };
@@ -2941,9 +2963,42 @@ function welcomeFrame(c, beat) { // from prototypes/shoreline-guide
   const k = WEL.indexOf(beat), s = WELCOME[k];
   const strip = `<div class="g strip" data-g aria-label="Step ${k + 1} of 6">${WEL.map((_, i) => `<span class="${i <= k ? "on" : ""}"></span>`).join("")}</div>`;
   const words = Gp("wpane", (s.cap ? P_("cap", s.cap) : "") + P_("q", s.head) + P_("rd", s.body) + (k === 5 ? P_("ctl it dim", "Inspired by the way J. Krishnamurti asked questions.") : ""));
-  return topbar(c, strip, k < 5 ? Bt("ctl", "Skip", "home") : "") + above(c, words, "skytop " + (c.dir ? "slide-" + c.dir : ""))
-    + bottomBar(c, `${pill("‹ Back", k ? WEL[k - 1] : "noop", k ? "" : "off")}<span style="flex:1"></span>${pill(k < 5 ? "Next ›" : "Continue ›", k < 5 ? WEL[k + 1] : "home", "solid")}`);
+  return topbar(c, strip, k < 5 ? Bt("ctl", "Skip", "mysa") : "") + above(c, words, "skytop " + (c.dir ? "slide-" + c.dir : ""))
+    + bottomBar(c, `${pill("‹ Back", k ? WEL[k - 1] : "noop", k ? "" : "off")}<span style="flex:1"></span>${pill(k < 5 ? "Next ›" : "Continue ›", k < 5 ? WEL[k + 1] : "mysa", "solid")}`);
 }
+// ================= #227: the intro after the welcome =================
+// Make yourself at home, the AI notice (with the 18+ confirmation), privacy, sign-in and the region choice (new Accounts only), then the pan right to home.
+// Copy marked DRAFT is this prototype's; the sheet fixes only the AI notice's words and the 18+ confirmation. No real auth: every button just advances.
+const MYSA_BODY = "We want you to feel at home here. What do you prefer?"; // from #212
+const AI_NOTICE = "You're writing to an AI, not a person. This isn't therapy or a crisis service."; // the sheet's wording
+const AI_18 = "Tapping “I understand” also confirms that you're 18 or older."; // the 18+ confirmation, one line (DRAFT wording of the line)
+const PRIVACY = { head: "What we do with your words", body: "Each reply is written by an AI from the words you send it. Your Inquiries are kept on your device, and we keep nothing we don't need.", link: "How your words are handled ›" }; // DRAFT
+const SIGNIN = { head: "Sign in", body: "So you can come back to your Inquiries. There are no passwords." }; // DRAFT
+const REGION = { head: "Choose your region", body: "We answer your words from one of two places. You choose once, and we can't change it for you later.", sub: "Europe is faster from here." }; // DRAFT
+const REGIONS = [["eu", "Europe"], ["us", "United States"]];
+const rJacketDots = () => choice("Jacket", COATS.map(([id, n], i) => schip("", st.coat === id, "s:coat:" + id, swc(code(R.coat, i * 3 + 1)), "Jacket " + n)), COATS.find(([id]) => id === st.coat)[1]);
+const rRegion = () => choice("Region", REGIONS.map(([id, n]) => schip(n, st.region === id, "s:region:" + id)), REGION.sub);
+const lowerAbove = (c, topCss, inner) => `<div class="col pinb" style="top:${Math.round(topCss)}px;bottom:${c.bot + 12 + 46 + 10}px">${inner}</div>`; // a lower pane above the one Next, which sits lowest
+const nextBar = (c, label, go) => bottomBar(c, `<span style="flex:1"></span>${pill(label, go, "solid")}`);
+function introFrame(c, beat) { // A, C, and B's screens after the room: the words hang from the top, the walker's choices and the one control sit low
+  const cls = "skytop " + (c.dir ? "slide-" + c.dir : ""), top = topbar(c, Bt("ctl", "‹ Back", BACK(beat))), s = spot(beat), feet = s ? c.y(s.y) + 10 : c.wl + 10;
+  const W_ = (inner) => hang(c, Gp("wpane", inner), beat, cls);
+  if (beat === "mysa") return top + hang(c, Gp("wpane", P_("q", "Make yourself at home") + P_("rd srt", MYSA_BODY)) + Gp("grp", rSeason() + rSound()), beat, cls)
+    + lowerAbove(c, feet, Gp("grp", rFigure() + rJacketDots() + rSkin(true))) + nextBar(c, "Next ›", "ainotice");
+  if (beat === "ainotice") return top + W_(P_("q srt", AI_NOTICE) + P_("rd srt", AI_18)) + nextBar(c, "I understand", "privacy");
+  if (beat === "privacy") return top + W_(P_("q srt", PRIVACY.head) + P_("rd srt", PRIVACY.body)) + lowerAbove(c, feet, Bt("row", P_("rd", PRIVACY.link), "noop")) + nextBar(c, "Next ›", "signin");
+  if (beat === "signin") return top + W_(P_("q srt", SIGNIN.head) + P_("rd srt", SIGNIN.body))
+    + below(c, Gp("grp", sRow("Continue with Apple", "›", "region") + sRow("Continue with Google", "›", "region") + sRow("Email me a code", "›", "region")), feet);
+  return top + W_(P_("q srt", REGION.head) + P_("rd srt", REGION.body)) + lowerAbove(c, feet, Gp("grp", rRegion())) + nextBar(c, "Continue ›", "home"); // region
+}
+function introRoomFrame(c) { // B: Make yourself at home inside the boathouse room; the gear is the same as Settings'; one Next, lowest
+  const v = curV, L = ilay(v.sc.vw, v.sc.vh), X = (a) => a * c.s, W = c.W;
+  const figTop = X(L.mir.y0) - 6 - 104; // the walker's pane stands directly above the mirror; the words stay above it and left of the window
+  return roomGear(c, v, topbar(c, ""), false)
+    + hangTo(c, Gp("wpane", P_("q", "Make yourself at home") + P_("rd srt", MYSA_BODY)), figTop - 8, `right:${Math.round(W - X(L.win.x0) + 12)}px;margin-inline:0;max-width:none`)
+    + nextBar(c, "Next ›", "room:ainotice");
+}
+function introAct(to) { if (moving()) return; const [, k, val] = to.split(":"); settingsAct(k, val); }
 function homeFrame(c) { // the boat is the way in; once today's Inquiry is used, the lily shows its Recap's title and the boat waits for tomorrow
   const used = st.finished;
   const m = moorAt(), off = c.x(BH_X) < 0; // the boathouse is past the left edge of home's view: a small Settings label at the edge walks there
@@ -2953,6 +3008,27 @@ function homeFrame(c) { // the boat is the way in; once today's Inquiry is used,
   if (used && !bloomPending) h += `<div class="tag" data-lab="lily" style="left:${c.x(HOME_LILY.x)}px;top:${c.y(HOME_LILY.y + 27)}px">${Bt("lbl", P_("lt", esc(COPY.recap.title)), "noop")}</div>`;
   if (st.older) h += `<div class="tag" data-lab="older" style="left:${c.x((OLDER[0].x + OLDER[1].x) / 2 + 6)}px;top:auto;bottom:${c.bot + 12}px">${Bt("", P_("ctl", "Older Recaps"), "noop")}</div>`; // #219: one tag for the older lilies, pinned to the bottom
   return h;
+}
+// ---- #227: the Step-out. The camera holds where it is; the palette dissolves to the Step-out row; the world is frozen (motion "still"); the words hang from the top. ----
+const RISKS = { self: "It sounds like you may be thinking about hurting yourself.", others: "It sounds like you may be thinking about hurting someone.", from_others: "It sounds like someone may be hurting you.", none: "Something you wrote is more than we can help with here." }; // DRAFT: one sentence per risk, or one general sentence when none is known (the sheet leaves the sentences to #61)
+const STEPOUT_FIXED = "Look Together is an AI, not a person, and it isn't a crisis service. You deserve to talk with someone who can help, and the people at these numbers can, right now."; // #61's fixed wording (legal review pending)
+const CONTACTS_UK = [["Samaritans", "116 123", "Free, any time"], ["NHS", "111", "Urgent help that isn't an emergency"], ["Emergency services", "999", "If someone is in danger now"]];
+function stepOutFrame(c, beat) {
+  return hang(c, Gp("wpane", P_("q srt", RISKS[stepOut.risk] || RISKS.none) + P_("rd srt", STEPOUT_FIXED))
+    + Gp("grp", P_("cap", "In the United Kingdom") + CONTACTS_UK.map(([n, num, sub]) => sRow(n, num, "noop", sub)).join("") + sRow("Change country", "›", "noop")), beat)
+    + bottomBar(c, `<span style="flex:1"></span>${pill("Start a new Inquiry ›", "newinq")}`);
+}
+function enterStepOut(risk) { // the turn's step_out has landed: here it is the panel's, or a jump's
+  if (stepOut) return; const f = rowName(); helpOpen = false;
+  stepOut = { beat: st.beat, risk: risk || st.risk }; if (f !== rowName()) palFx = { from: f, t0: now() };
+  for (const v of views) { v.pending = false; show(v, overlay(v, v.beat, v.cam), true); } // the Path's panes fade out under the new words
+  renderStats(); renderPanel();
+}
+function leaveStepOut(toNew) { // a new Inquiry can start at once: home, nothing carried
+  if (!stepOut) return; const f = rowName(); stepOut = null; if (f !== rowName()) palFx = { from: f, t0: now() };
+  if (!toNew) return rerender();
+  Object.assign(st, { done: 0, begun: false, walked: false, typed: {}, sent: {} }); for (const k in replyAt) delete replyAt[k];
+  navTo("home");
 }
 const helpSheet = () => `<div class="scrim" data-go="noop"></div><div class="sheet help" role="dialog" aria-label="Help">${P_("q", "Help")}${P_("rd", "Your Inquiry is paused, and nothing is lost.")}`
   + `${P_("per dim", "Here we list crisis contacts for your country, so you can reach a person right now. This prototype leaves them out.")}<button type="button" class="cbtn walk hb" data-go="helpclose">Back to my Inquiry</button></div>`;
@@ -2985,7 +3061,9 @@ function inquiryFrame(c, beat) {
   return top + sideNav(c, beat) + q + composer(c, "p" + k, "Submit", "Reflect, or tap the mic");
 }
 function frameHTML(c, beat) {
+  if (stepOut && stepOut.beat === beat) return stepOutFrame(c, beat);
   if (isWel(beat)) return welcomeFrame(c, beat);
+  if (isIntro(beat)) return IV === "B" && beat === "mysa" ? introRoomFrame(c) : introFrame(c, beat);
   if (beat === "home") return homeFrame(c);
   if (beat === "boathouse") return boathouseFrame(c);
   return inquiryFrame(c, beat) + (helpOpen ? helpSheet() : "");
@@ -3174,7 +3252,7 @@ function setScreen(v, beat, animate, dir = "") {
   const to = from ? { x: wrapNear(raw.x, from.x), y: raw.y } : raw; // the shorter way round the loop
   const finishing = !!from && animate && beat === "recap" && prevBeat === "probes";
   const wasIn = v.bhs === "in"; // #226: the boathouse's inside is a resting state (bhs) with a dissolve (bhfx) between it and outside
-  if (!(v.bhfx && v.bhfx.dir < 0 && animate)) { v.bhfx = null; v.bhs = !animate && beat === "boathouse" ? "in" : "out"; }
+  if (!(v.bhfx && v.bhfx.dir < 0 && animate)) { v.bhfx = null; v.bhs = !animate && inRoom(beat) ? "in" : "out"; }
   v.leaving = false;
   if (finishing) to.x = from.x + mod(raw.x - from.x); // Finish Inquiry: always onward, round the loop, along the rest of the chain and ashore
   v.pending = (replyAt[beat] || 0) > now(); v.shownAt = 0; v.lastMove = null; v.prevBeat = prevBeat; v.beat = beat;
@@ -3185,6 +3263,8 @@ function setScreen(v, beat, animate, dir = "") {
   v.ovOld.innerHTML = prevHTML;
   const style = st.reduce || st.still ? "dissolve" : "pan", dist = Math.hypot(to.x - from.x, to.y - from.y);
   let a = spot(prevBeat), b = spot(beat), token = null, dur = clamp(dist / 260, .7, 2.4);
+  if (dist > 1200 && !finishing) dur = clamp(dist / 600, 2.4, 7); // #227: a long crossing (Path 2 beyond) keeps its eye: ~600 art px/s, up to 7 s
+  if (!a && IV === "B" && beat === "mysa" && isWel(prevBeat)) a = { ...landSpot(LAND_SPOT_X), fadeIn: true }; // #227 B: the walker comes onto the arm and walks to the door
   if (a && b) {
     const dc = Math.sign(to.x - from.x) || 1; b = { ...b, x: dc > 0 ? a.x + mod(b.x - a.x) : a.x - mod(a.x - b.x) }; // the walker goes the way the camera goes
     const boatish = (s) => s.kind === "boat" || s.kind === "seat", door = a.kind === "door" || b.kind === "door";
@@ -3194,15 +3274,16 @@ function setScreen(v, beat, animate, dir = "") {
       const end = (s) => s.kind === "boat" ? s : s.kind === "seat" ? { x: s.x + moorAt().x - homeSpot().x, y: moorAt().y } : { x: s.x + PIERBOAT.x - STAND_X, y: PIERBOAT.y };
       token.src = end(a); token.dst = end(b);
       dur = clamp(Math.hypot(token.dst.x - token.src.x, token.dst.y - token.src.y) / 70, 1.2, 3.6);
-    } else if (!far) dur = clamp(Math.abs(b.x - a.x) / (90 * ZS), .9, 3.6); // the camera keeps the walker's pace; #221: in C the pace scales with the walker, so a crossing takes as long
+    } else if (!far && a.kind === "door" && b.kind === "door") dur = clamp(Math.abs(b.x - a.x) / WALK_PACE, .8, 6); // #227: along the arm at the walk's own pace
+    else if (!far) dur = clamp(Math.abs(b.x - a.x) / (90 * ZS), .9, 3.6); // the camera keeps the walker's pace; #221: in C the pace scales with the walker, so a crossing takes as long
   }
   const plan = token && token.mode !== "far" && homePlan(a, b, token); // #219: getting up, stepping in, casting off; landing, stepping out, sitting again
   if (plan) { token.plan = plan; dur = plan.total; }
   if (finishing) dur = st.finishPan;
   v.move = { from, to, t0: performance.now(), dur: style === "pan" ? dur * 1000 : st.still ? 1 : 700, style, token,
-    toInside: style !== "pan" && BHV === "B" && beat === "boathouse", fromInside: style !== "pan" && BHV === "B" && prevBeat === "boathouse" && wasIn }; // #226: Reduce Motion dissolves straight into, or out of, the room
+    toInside: style !== "pan" && BHV === "B" && inRoom(beat), fromInside: style !== "pan" && BHV === "B" && inRoom(prevBeat) && wasIn }; // #226: Reduce Motion dissolves straight into, or out of, the room
   v.deco.innerHTML = ""; v.ov.style.visibility = "hidden";
-  if (BHV === "B" && beat === "boathouse") v.ov.classList.add("wait"); // round 2: no Settings words on the walk in, nor on Reduce Motion's dissolve: Reduce Motion and Still water too: the room first, then the words
+  if (BHV === "B" && inRoom(beat)) v.ov.classList.add("wait"); // round 2: no Settings words on the walk in, nor on Reduce Motion's dissolve: Reduce Motion and Still water too: the room first, then the words
 }
 const ease = (t) => .5 - .5 * Math.cos(Math.PI * t);
 const camP = (mv, p) => { const P = mv.token && mv.token.plan; return P ? clamp((p * P.total - P.camA) / (P.camB - P.camA), 0, 1) : p; }; // #219: the camera holds while the walker gets in or out of the boat (a timing note for #208)
@@ -3232,11 +3313,11 @@ function frame(nowMs) {
         if (homeAgain) bloomPending = false;
         if (springHold) { springHold = false; if (st.season !== "spring") { seasonFx = { from: "spring", t0: now() }; } } // landed home: now the season dissolves
         if (mv.fromInside) v.bhs = "out";
-        if (v.beat === "boathouse") { if (mv.toInside || (mv.style !== "pan" && BHV !== "B")) v.bhs = "in"; else if (mv.style === "pan") { v.bhfx = { t0: now(), dir: 1, then: BHV === "B" ? bhReveal : null }; if (BHV !== "B") setTimeout(() => v.ov.classList.remove("into"), 700); } if (mv.toInside) setTimeout(() => bhReveal(v), 0); } // #226: arrived at the door; round 2: B's words wait for the room
+        if (inRoom(v.beat)) { if (mv.toInside || (mv.style !== "pan" && BHV !== "B")) v.bhs = "in"; else if (mv.style === "pan") { v.bhfx = { t0: now(), dir: 1, then: BHV === "B" ? bhReveal : null }; if (BHV !== "B") setTimeout(() => v.ov.classList.remove("into"), 700); } if (mv.toInside) setTimeout(() => bhReveal(v), 0); } // #226: arrived at the door; round 2: B's words wait for the room
         v.move = null; v.lastMove = mv; v.arrived = now(); v.cam = { x: wrapNear(mv.to.x, 0), y: mv.to.y }; cam = mv.to; mix = null;
         v.ovOld.innerHTML = ""; v.ov.style.cssText = ""; v.ovOld.style.cssText = ""; v.deco.innerHTML = decoHTML(v); show(v, overlay(v, v.beat, v.cam), true);
         if (homeAgain) v.ov.classList.add("fresh");
-        if (v.beat === "boathouse" && (mv.style === "pan" || mv.toInside)) v.ov.classList.add(BHV === "B" ? "wait" : "into"); // #226: the panels travel in; round 2: in B they wait (bhReveal)
+        if (inRoom(v.beat) && (mv.style === "pan" || mv.toInside)) v.ov.classList.add(BHV === "B" ? "wait" : "into"); // #226: the panels travel in; round 2: in B they wait (bhReveal)
       }
     }
     if (v.pending && !v.move && !helpOpen && now() >= replyAt[v.beat]) { // the reply lands (held while Help is open): the words fade in
@@ -3262,9 +3343,11 @@ function go(to) {
   if (!to || to === "noop") return;
   if (to === "help" || to === "helpclose") return to === "help" || helpOpen ? toggleHelp() : undefined;
   if (helpOpen || moving()) return; // paused under Help; taps mid-pan or mid-walk are ignored
-  if (to === "leave" || to.startsWith("s:")) return bhGo(to);
+  if (to.startsWith("room:")) { const v = views[0]; if (!v || v.bhfx || v.leaving || v.move) return; return bhLeave(v, to.slice(5)); } // #227: leave B's room for the next intro screen
+  if (to === "leave" || to.startsWith("s:")) return isIntro(st.beat) && !inRoom(st.beat) ? introAct(to) : bhGo(to);
   const b = st.beat, k = slotK(b);
-  if (to === "back" || to === "fwd") { to = to === "back" ? BACK(b) : fwdOf(b); if (!to) return; replyAt[to] = 0; return navTo(to); } // over reached steps: no wait
+  if (to === "back" || to === "fwd") { to = to === "back" ? BACK(b) : fwdOf(b); if (!to) return; replyAt[to] = 0; return inRoom(b) && isIntro(b) ? go("room:" + to) : navTo(to); } // over reached steps: no wait
+  if (to === "newinq") return leaveStepOut(true);
   if (to === "submit") {
     const key = b === "problem" ? "problem" : "p" + k, typed = (st.typed[key] || "").trim();
     st.sent[key] = typed || sampleFor(key); // Submit works with an empty box: it sends the sample
@@ -3285,9 +3368,10 @@ function navTo(beat, jump = false) {
   if (jump) { helpOpen = false; replyAt[beat] = 0; }
   const fwd = B.indexOf(beat) >= B.indexOf(from) || rowing, s0 = SEA(), r0 = rowName();
   if (fwd) enterCues(beat); else cueAt[beat] = -1e9;
-  const dir = isWel(beat) && isWel(from) && !jump ? (st.still ? "" : st.reduce ? "fade" : fwd ? "f" : "b") : "";
+  const still_ = (b) => isWel(b) || isIntro(b) && IV !== "C" && !(IV === "B" && b === "mysa"); // #227: screens on the one still camera slide in place; C's pan and B's room carry their own words
+  const dir = still_(beat) && still_(from) && !jump ? (st.still ? "" : st.reduce ? "fade" : fwd ? "f" : "b") : "";
   st.beat = beat;
-  if (!jump && isWel(from) && !isWel(beat) && st.season !== "spring") springHold = true; // the welcome's spring holds until the pan home has landed
+  if (!jump && isWel(from) && !isWel(beat) && !isIntro(beat) && st.season !== "spring") springHold = true; // the welcome's spring holds until the pan home has landed
   else if (s0 !== SEA()) { springHold = false; seasonFx = { from: s0, t0: now() }; }
   if (r0 !== rowName()) palFx = { from: r0, t0: now() }; // Welcome focus: back to Normal as the camera leaves for home
   if (jump) { const k = slotK(beat);
@@ -3339,7 +3423,7 @@ const LOOK = (() => { const q = parseFloat(new URLSearchParams(location.search).
 let bhMore = false; // round 3: the lower column is folded behind "More settings"; in memory only, folded again on every entry
 function bhReveal(v) {
   bhMore = false; v.ov.classList.add("wait"); const at = now();
-  setTimeout(() => { if (st.beat !== "boathouse" || v.leaving || v.move || !v.ov.classList.contains("wait")) return;
+  setTimeout(() => { if (!inRoom(st.beat) || v.leaving || v.move || !v.ov.classList.contains("wait")) return;
     v.ov.classList.remove("wait"); v.ov.classList.add("into"); setTimeout(() => v.ov.classList.remove("into"), 700); }, LOOK * 1000);
 }
 const bhRoomNow = (v) => BHV === "B" && !v.move && bhOpen(v) >= .5;
@@ -3543,6 +3627,23 @@ const lowRowsHTML = () => grp('The lake', rStill()) + gData() + gHelp() + gAccou
 const moreBtn = (open) => Bt('row', P_('rd', open ? 'Fewer settings ▴' : 'More settings ▾'), 's:more:toggle', `aria-expanded="${open}" data-pane="${open ? 'Fewer settings' : 'More settings'}" data-rows="1"`);
 const bpane = (side, left, top, w, inner) => `<div class="bpane ${side}" style="left:${Math.round(left)}px;top:${Math.round(top)}px;width:${Math.round(w)}px">${inner}</div>`;
 
+function roomGear(c, v, top, board = true) { // #226/#227: what is tapped in the room: the walker's pane, the jackets and their labels, the mirror, the window (and the notice board)
+  const L = ilay(v.sc.vw, v.sc.vh), s = c.s, X = (a) => a * s, W = c.W, hid = ' aria-hidden="true" tabindex="-1"';
+  let h = top;
+  const pw = Math.min(214, X(L.win.x0) - 6 - 8, X(L.jx0) - 6 - 8); // the walker's pane: figure, and the skin tones, directly above the mirror
+  h += `<div class="bpane l" style="left:8px;bottom:${Math.round(c.H - X(L.mir.y0) + 6)}px;width:${Math.round(pw)}px">` + Gp("grp tight", `<div class="chs" role="group" aria-label="Figure">${FIGS.map(([id, n]) => schip(n, st.figure === id, "s:figure:" + id)).join("")}</div>`
+    + `<div class="chs" role="group" aria-label="Skin tone, ${SKINS[st.skin]}">${SKINS.map((n, i) => schip("", st.skin === i, "s:skin:" + i, swc(code(R.skin, i * 2)), "Skin tone " + n)).join("")}</div>`, 'data-pane="The walker" data-rows="2"') + "</div>";
+  h += `<div class="chs" role="group" aria-label="Jackets" style="position:absolute;width:0;height:0;overflow:hidden"></div>`;
+  h += L.jackets.map((j) => hitCss(X((j.x0 + j.x1) / 2), X((j.y0 + j.y1) / 2), X(j.x1 - j.x0), X(j.y1 - j.y0), j.id === st.coat ? "noop" : "s:coat:" + j.id, jacketLabel(j.name, j.id === st.coat), 44)).join("");
+  h += L.jackets.map((j) => bpane("r", X(j.x0) + 1, X(j.rt + L.labDy), X(j.x1 - j.x0) - 2, Gp("grp lbl", P_("ctl", j.name) + (j.id === st.coat ? P_("wornw", "worn") : "")))).join("");
+  h += hitCss(X((L.mir.x0 + L.mir.x1) / 2), X((L.mir.y0 + L.mir.y1) / 2), X(L.mir.x1 - L.mir.x0), X(L.mir.y1 - L.mir.y0), "s:skin:next", `Mirror, skin tone ${SKINS[st.skin]}, tap for the next`).replace("<button", "<button" + hid);
+  const pt = X(L.vh * .17);
+  h += bpane("r", X(L.win.x0) - 6, pt, W - X(L.win.x0) + 6 - 12, Gp("grp tight", `<button type="button" class="srow" data-go="s:season:toggle"><span class="rt">${P_("ctl", "Season")}${P_("rd", seasonName())}</span></button>`
+    + `<button type="button" class="srow" data-go="s:sound:toggle"><span class="rt">${P_("ctl", "Sound")}${P_("rd", st.sound === "off" ? "Off, window shut" : "On, window open")}</span></button>`, 'data-pane="The window"'));
+  h += hitCss(X((L.win.x0 + L.win.x1) / 2), X((L.win.y0 + L.win.y1) / 2), X(L.win.x1 - L.win.x0), X(L.win.y1 - L.win.y0), "s:season:toggle", `Window, season ${seasonName()}, tap to change`).replace("<button", "<button" + hid);
+  if (board && st.about === "house") h += hitCss(X((L.board.x0 + L.board.x1) / 2), X((L.board.y0 + L.board.y1) / 2), X(L.board.x1 - L.board.x0), X(L.board.y1 - L.board.y0), "s:about", "Notice board, About");
+  return h;
+}
 function boathouseFrame(c) { // #226: Settings, in the variant the bar says
   const v = curV, top = topbar(c, Gp("", P_("wm", "Settings")));
   if (BHV === "A") { // the lake stays: two panels hung over the world, the boathouse and its lit door between them
@@ -3551,20 +3652,7 @@ function boathouseFrame(c) { // #226: Settings, in the variant the bar says
       + lowStack(c, gData() + gHelp() + gAccount() + (aboutIn() ? gAbout() : ""), backBtn(), lowTop);
   }
   if (BHV === "B") { // a drawn interior: the walker at the mirror, the jackets beside it, the window; the rest folded behind More settings
-    const L = ilay(v.sc.vw, v.sc.vh), s = c.s, X = (a) => a * s, W = c.W, hid = ' aria-hidden="true" tabindex="-1"';
-    let h = top;
-    const pw = Math.min(214, X(L.win.x0) - 6 - 8, X(L.jx0) - 6 - 8); // the walker's pane: figure, and the skin tones, directly above the mirror
-    h += `<div class="bpane l" style="left:8px;bottom:${Math.round(c.H - X(L.mir.y0) + 6)}px;width:${Math.round(pw)}px">` + Gp("grp tight", `<div class="chs" role="group" aria-label="Figure">${FIGS.map(([id, n]) => schip(n, st.figure === id, "s:figure:" + id)).join("")}</div>`
-      + `<div class="chs" role="group" aria-label="Skin tone, ${SKINS[st.skin]}">${SKINS.map((n, i) => schip("", st.skin === i, "s:skin:" + i, swc(code(R.skin, i * 2)), "Skin tone " + n)).join("")}</div>`, 'data-pane="The walker" data-rows="2"') + "</div>";
-    h += `<div class="chs" role="group" aria-label="Jackets" style="position:absolute;width:0;height:0;overflow:hidden"></div>`;
-    h += L.jackets.map((j) => hitCss(X((j.x0 + j.x1) / 2), X((j.y0 + j.y1) / 2), X(j.x1 - j.x0), X(j.y1 - j.y0), j.id === st.coat ? "noop" : "s:coat:" + j.id, jacketLabel(j.name, j.id === st.coat), 44)).join("");
-    h += L.jackets.map((j) => bpane("r", X(j.x0) + 1, X(j.rt + L.labDy), X(j.x1 - j.x0) - 2, Gp("grp lbl", P_("ctl", j.name) + (j.id === st.coat ? P_("wornw", "worn") : "")))).join("");
-    h += hitCss(X((L.mir.x0 + L.mir.x1) / 2), X((L.mir.y0 + L.mir.y1) / 2), X(L.mir.x1 - L.mir.x0), X(L.mir.y1 - L.mir.y0), "s:skin:next", `Mirror, skin tone ${SKINS[st.skin]}, tap for the next`).replace("<button", "<button" + hid);
-    const pt = X(L.vh * .17);
-    h += bpane("r", X(L.win.x0) - 6, pt, W - X(L.win.x0) + 6 - 12, Gp("grp tight", `<button type="button" class="srow" data-go="s:season:toggle"><span class="rt">${P_("ctl", "Season")}${P_("rd", seasonName())}</span></button>`
-      + `<button type="button" class="srow" data-go="s:sound:toggle"><span class="rt">${P_("ctl", "Sound")}${P_("rd", st.sound === "off" ? "Off, window shut" : "On, window open")}</span></button>`, 'data-pane="The window"'));
-    h += hitCss(X((L.win.x0 + L.win.x1) / 2), X((L.win.y0 + L.win.y1) / 2), X(L.win.x1 - L.win.x0), X(L.win.y1 - L.win.y0), "s:season:toggle", `Window, season ${seasonName()}, tap to change`).replace("<button", "<button" + hid);
-    if (st.about === "house") h += hitCss(X((L.board.x0 + L.board.x1) / 2), X((L.board.y0 + L.board.y1) / 2), X(L.board.x1 - L.board.x0), X(L.board.y1 - L.board.y0), "s:about", "Notice board, About");
+    const L = ilay(v.sc.vw, v.sc.vh), X = (a) => a * c.s, h = roomGear(c, v, top);
     const colTop = Math.round(X(L.walker.y) + 14);
     return h + lowStack(c, moreBtn(bhMore) + (bhMore ? lowRowsHTML() : ""), backBtn(), colTop);
   }
@@ -3592,21 +3680,22 @@ function settingsAct(k, val) {
   else if (k === "sound") st.sound = val === "toggle" ? (st.sound === "off" ? "on" : "off") : val;
   else if (k === "still") { st.stillMode = val; st.still = val === "on"; if (f !== rowName()) palFx = { from: f, t0: now() }; }
   else if (k === "crash") st.crash = st.crash === "on" ? "off" : "on";
+  else if (k === "region") st.region = val; // #227: the intro's region, chosen once
   else if (k === "about") { st.aboutOpen = !st.aboutOpen; if (st.aboutOpen && BHV === "B") bhMore = true; }
   else if (k === "more") bhMore = !bhMore; // in memory only
   save(); bhRefresh(k === "more"); renderPanel(); renderSR();
   if (k === "about" && st.aboutOpen) for (const v of views) { const e = v.ov.querySelector(".stack"); if (e) { e.scrollTop = e.scrollHeight; const sc = e.parentElement; if (sc) sc.scrollTop = sc.scrollHeight; } } // the notice board opens About: bring it into view
 }
-function bhLeave(v) {
+function bhLeave(v, to = "home") {
   bhMore = false;
-  if (st.reduce || st.still) return navTo("home"); // Reduce Motion and Still water: a dither dissolve out, no walk through the room
+  if (st.reduce || st.still) return navTo(to); // Reduce Motion and Still water: a dither dissolve out, no walk through the room
   if (BHV === "B") { // the panels travel out of view first, then the room dissolves back to the door, then the walker walks out
     v.leaving = true; v.ov.classList.add("out");
-    setTimeout(() => { if (!v.leaving) return; v.bhfx = { t0: now(), dir: -1, then: () => { v.leaving = false; v.html = ""; v.ov.innerHTML = ""; navTo("home"); } }; v.lastKey = ""; }, 480); return; }
-  v.bhfx = { t0: now(), dir: -1, then: null }; navTo("home"); // A, C: the door's light (or the lifted wall) fades as the walker walks out and the camera pans back
+    setTimeout(() => { if (!v.leaving) return; v.bhfx = { t0: now(), dir: -1, then: () => { v.leaving = false; v.html = ""; v.ov.innerHTML = ""; navTo(to); } }; v.lastKey = ""; }, 480); return; }
+  v.bhfx = { t0: now(), dir: -1, then: null }; navTo(to); // A, C: the door's light (or the lifted wall) fades as the walker walks out and the camera pans back
 }
 function bhGo(to) {
-  const v = views[0]; if (!v || v.bhfx || v.leaving || v.move || st.beat !== "boathouse") return;
+  const v = views[0]; if (!v || v.bhfx || v.leaving || v.move || !inRoom(st.beat)) return;
   if (to === "leave") return bhLeave(v);
   const [, k, val] = to.split(":"); settingsAct(k, val);
 }
@@ -3657,7 +3746,12 @@ function renderPanel() {
     rowEl("Jump", beats().map((b) => pchip(SHORT(b), st.beat === b, () => { rowing = false; bloomPending = false; navTo(b, true); }))),
     rowEl("Start over", [pchip("Start over", false, startOver, "the welcome, nothing typed")]),
     rowEl("Reply takes", [[.8, "0.8 s"], [3, "3 s"], [7, "7 s"], [9, "9 s"]].map(([s, l]) => pchip(l, st.latency === s, () => set("latency", s)))),
-    rowEl("Finish pan", [[2.4, "2.4 s", "today's rule"], [5, "5 s", "round 3"], [9, "9 s"]].map(([s, l, sub]) => pchip(l, st.finishPan === s, () => set("finishPan", s), sub))));
+    rowEl("Finish pan", [[2.4, "2.4 s", "today's rule"], [5, "5 s", "round 3"], [9, "9 s"]].map(([s, l, sub]) => pchip(l, st.finishPan === s, () => set("finishPan", s), sub))),
+    rowEl("Intro", IKEYS.map((k) => pchip(k, IV === k, () => switchVariant(k), IVS[k].short))),
+    rowEl("Intro row", [["normal", "Normal", "the world as it is"], ["guide", "Guide", "dim the rest, as the welcome does"]].map(([k, l, sub]) => pchip(l, st.introrow === k, () => setRow("introrow", k), sub))),
+    rowEl("Step-out", [["self", "Self"], ["others", "Others"], ["from_others", "From others"], ["none", "No risk known"]].map(([k, l]) => pchip(l, st.risk === k, () => { st.risk = k; save(); syncURL(); if (stepOut) { stepOut.risk = k; rerender(); } })).concat(pchip(stepOut ? "Leave it" : "Show it here", !!stepOut, () => stepOut ? leaveStepOut(true) : enterStepOut(), "the camera holds"))),
+    rowEl("Second Path", [["swap", "Swap", "the islets take the fresh order, out of view"], ["beyond", "Beyond", "Path 2's islets lie further along"]].map(([k, l, sub]) => pchip(l, st.path2 === k, () => { st.path2 = k; save(); const u = new URL(location.href); u.searchParams.set("path2", k); location.href = u; }, sub))),
+    rowEl("Wide web", [["1.5", "1.5×", "1.5 css px per art px"], ["2", "2×", "2 css px: a magnified 1.5× art"]].map(([k, l, sub]) => pchip(l, st.webscale === k, () => { st.webscale = k; save(); layout(); syncURL(); }, sub))));
   $("worldUi").replaceChildren(
     rowEl("Season", [["spring", "Spring morning"], ["autumn", "Autumn evening"]].map(([k, l]) => pchip(l, st.season === k, () => setSeason(k)), isWel(st.beat) ? "the welcome plays in spring" : "")),
     rowEl("Sky light", [["low", "Low", "one body, low, in view"], ["now", "As now"]].map(([k, l, sub]) => pchip(l, st.sky === k, () => set("sky", k), sub))),
@@ -3669,7 +3763,6 @@ function renderPanel() {
     rowEl("Motion", [pchip("Reduce Motion", st.reduce, () => set("reduce", !st.reduce)), pchip("Still water", st.still, () => { st.stillMode = st.still ? "off" : "on"; setRow("still", !st.still); })]),
     rowEl("Reading mode", [["auto", "Auto", "72% frost"], ["off", "Off", "full speed, 55%"]].map(([k, l, sub]) => pchip(l, st.reading === k, () => set("reading", k), sub))),
     rowEl("While reading", [["half", "Half speed", "today's rule"], ["words", "Stop under the words", "the panes + 8 art px"], ["column", "Stop in the column", "the panes' width, full height"]].map(([k, l, sub]) => pchip(l, RM() === k, () => set("rmode", k), sub))),
-    rowEl("Boathouse", BKEYS.map((k) => pchip(k, BHV === k, () => switchVariant(k), BHVS[k].short))),
     rowEl("About", [["pane", "A panel", "the signpost's words in a frost panel"], ["house", "Follows the variant", "a notice board inside in B and C"]].map(([k, l, sub]) => pchip(l, st.about === k, () => { st.about = k; st.aboutOpen = false; save(); syncURL(); rerender(); }, sub))),
     rowEl("Screen reader", [pchip("Show the order", st.sr, () => { st.sr = !st.sr; save(); syncURL(); renderSR(); renderPanel(); }, "the scene hidden")]),
     rowEl("Arm", Object.entries(ARMS).map(([k, a]) => pchip(a.name, st.arm === k, () => { st.arm = k; save(); G = null; layout(); syncURL(); }, `${a.sub}, life ×${a.K}`))),
@@ -3730,12 +3823,23 @@ function drawMapCams() {
 // ================= #221: the variant bar: ‹ › and the arrow keys switch the variant, the screen stays =================
 let barOpen = new URLSearchParams(location.search).get("bar") !== "0", moreOpen = false;
 const barRoom = () => barOpen && isReal() ? 52 : 0; // css px kept clear at the bottom (the composer sits above the bar)
-const JUMPS = [["home", "Home"], ["homed", "Home after a Recap"], ["boathouse", "Settings (inside)"], ["problem", "Problem"], ["probes", "Breakdown"], ["p1", "Step 1"], ["p1write", "Step 1 writing"], ["walk", "Walk"], ["p2", "Step 2"], ["p3", "Step 3"], ["end", "Path's end"], ["finish", "Finish"], ["recap", "Recap"]];
+const JUMPS = [["welcome-end", "Welcome end"], ["mysa", "Make yourself at home"], ["ainotice", "AI notice"], ["privacy", "Privacy"], ["signin", "Sign-in"], ["region", "Region"], ["arrive", "Arrival home"], ["home", "Home"], ["homed", "Home after a Recap"], ["boathouse", "Settings (inside)"], ["problem", "Problem"], ["probes", "Breakdown"], ["p1", "Step 1"], ["p1write", "Step 1 writing"], ["walk", "Walk"], ["p2", "Step 2"], ["p3", "Step 3"], ["end", "Path's end"], ["finish", "Finish"], ["recap", "Recap"], ["stepout-probes", "Step-out at the Probes"], ["stepout-path", "Step-out in a step"], ["path2", "Path 2, step 1"], ["path2walk", "Path 2, the walk"], ["web-probes", "Wide: Probes"], ["web-path", "Wide: a step"]];
 let screenId = "home";
 function jumpTo(id) {
   if (moving()) for (const v of views) { v.move = null; v.ov.style.cssText = ""; v.ovOld.innerHTML = ""; }
   rowing = false; bloomPending = false; screenId = id; if (id === "home") st.finished = false;
-  if (id === "p1write") { navTo("p1", true); const ta = document.querySelector('textarea[data-key="p1"]'); if (ta) { ta.value = sampleFor("p1"); st.typed.p1 = ta.value; grow(ta); ta.focus({ preventScroll: true }); } }
+  if (stepOut) { const f = rowName(); stepOut = null; if (f !== rowName()) palFx = null; } // a jump leaves the Step-out
+  if (!id.startsWith("path2")) st.path = id === "home" || id === "homed" || id === "arrive" ? 1 : st.path; // Path 1 is the default; only path2's jumps (or ?path=2) show the second
+  if (id === "welcome-end") navTo("w6", true);
+  else if (isIntro(id)) navTo(id, true);
+  else if (id === "arrive") { navTo("region", true); setTimeout(() => { if (st.beat === "region") navTo("home"); }, 450); } // the sign-in's pan right to home: the arrival
+  else if (id === "stepout-probes") { navTo("probes", true); enterStepOut(); }
+  else if (id === "stepout-path") { st.sent.p1 = st.sent.p1 || sampleFor("p1"); navTo("p2", true); enterStepOut(); }
+  else if (id === "path2") { st.path = 2; st.sent.p1 = st.sent.p1 || sampleFor("p1"); navTo("p1", true); }
+  else if (id === "path2walk") { st.path = 2; navTo("probes", true); setTimeout(() => go("p1"), 450); } // the walk from the Probes to Path 2's first islet
+  else if (id === "web-probes") { ensureWide(); navTo("probes", true); }
+  else if (id === "web-path") { ensureWide(); st.sent.p1 = st.sent.p1 || sampleFor("p1"); navTo("p2", true); }
+  else if (id === "p1write") { navTo("p1", true); const ta = document.querySelector('textarea[data-key="p1"]'); if (ta) { ta.value = sampleFor("p1"); st.typed.p1 = ta.value; grow(ta); ta.focus({ preventScroll: true }); } }
   else if (id === "walk") { navTo("p1", true); st.typed.p1 = sampleFor("p1"); go("submit"); }
   else if (id === "finish") { for (let i = 1; i <= STEPS; i++) st.sent["p" + i] = st.sent["p" + i] || sampleFor("p" + i); navTo("probes", true); st.walked = true; st.done = STEPS; st.reach = beats().indexOf("end"); for (const v of views) setScreen(v, "probes", false); renderPanel(); } // the questions after a walked Path: Finish Inquiry
   else if (id === "homed") { for (let i = 1; i <= STEPS; i++) st.sent["p" + i] = st.sent["p" + i] || sampleFor("p" + i); st.done = STEPS; st.walked = true; st.finished = true; navTo("home", true); } // #219: today's lily with its title, the older lilies, the boat waiting for tomorrow
@@ -3743,11 +3847,13 @@ function jumpTo(id) {
   else { if (id === "p2" || id === "p3") st.sent.p1 = st.sent.p1 || sampleFor("p1"); if (id === "p3") st.sent.p2 = st.sent.p2 || sampleFor("p2"); navTo(id, true); }
   renderBar(); syncURL();
 }
-function syncURL() { const u = new URL(location.href); u.searchParams.set("variant", BHV); u.searchParams.set("about", st.about); u.searchParams.set("screen", screenId === "boathouse" ? "settings" : screenId); for (const [k, on] of [["rm", st.reduce], ["still", st.still], ["sr", st.sr]]) if (on) u.searchParams.set(k, "1"); else u.searchParams.delete(k); history.replaceState(null, "", u); }
-function cycleVariant(d) { const i = BKEYS.indexOf(BHV); switchVariant(BKEYS[(i + d + BKEYS.length) % BKEYS.length]); }
+function ensureWide() { if (!narrow() && !(views[0] && views[0].d.web)) { st.device = "laptop"; layout(); } } // the wide jumps want a wide screen: the real one when it is, else the 1440×900 laptop
+function syncURL() { const u = new URL(location.href); u.searchParams.set("variant", IV); u.searchParams.set("about", st.about);
+  for (const [k, dflt] of [["introrow", "normal"], ["path2", "swap"], ["webscale", "1.5"], ["risk", "self"]]) if (st[k] !== dflt) u.searchParams.set(k, st[k]); else u.searchParams.delete(k); u.searchParams.set("screen", screenId === "boathouse" ? "settings" : screenId); for (const [k, on] of [["rm", st.reduce], ["still", st.still], ["sr", st.sr]]) if (on) u.searchParams.set(k, "1"); else u.searchParams.delete(k); history.replaceState(null, "", u); }
+function cycleVariant(d) { const i = IKEYS.indexOf(IV); switchVariant(IKEYS[(i + d + IKEYS.length) % IKEYS.length]); }
 function switchVariant(v) { // #226: keep the screen: a Settings screen reopens inside, in the new variant
   if (moving()) for (const x of views) { x.move = null; x.ov.style.cssText = ""; x.ovOld.innerHTML = ""; }
-  BHV = v; layout(); syncURL();
+  IV = v; layout(); syncURL();
   if (screenId === "p1write") { const ta = document.querySelector('textarea[data-key="p1"]'); if (ta) { grow(ta); ta.focus({ preventScroll: true }); } }
 }
 function initBar() {
@@ -3758,7 +3864,7 @@ function initBar() {
 function renderBar() {
   if (!$("vbar")) return;
   $("vbar").hidden = !barOpen; $("vtab").hidden = barOpen;
-  $("vlabel").innerHTML = `<b>${BHV}</b> ${esc(BHVS[BHV].short)} · ${esc(SHORT(st.beat))}`;
+  $("vlabel").innerHTML = `<b>${IV}</b> ${esc(IVS[IV].short)} · ${esc(SHORT(st.beat))}`;
   $("jumps").replaceChildren(...JUMPS.map(([id, l]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = l; b.setAttribute("aria-pressed", String(screenId === id)); b.onclick = () => jumpTo(id); return b; }));
   if (moreOpen) $("readout").textContent = readout();
 }
@@ -3817,7 +3923,8 @@ function flowStep(dir) {
   if (moving() || helpOpen) return;
   const b = st.beat, k = slotK(b), pend = views[0] && views[0].pending;
   if (dir < 0) return BACK(b) ? go("back") : undefined;
-  if (isWel(b)) return go(b === "w6" ? "home" : WEL[WEL.indexOf(b) + 1]);
+  if (isWel(b)) return go(b === "w6" ? "mysa" : WEL[WEL.indexOf(b) + 1]);
+  if (isIntro(b)) return go(inRoom(b) ? "room:" + INTRO[1] : INTRO[INTRO.indexOf(b) + 1] || "home");
   if (b === "home") return st.finished ? undefined : go("problem");
   if (b === "problem") return go("submit");
   if (pend) return;
