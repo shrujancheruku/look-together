@@ -2,7 +2,7 @@
 
 Everything Look Together keeps, counts or lets someone else see. The privacy disclosure is written from this list, and nothing goes in it by accident: a change that stores a new field, adds a counter or sends something to a new party updates this file in the same PR.
 
-Inquiry content (Problems, Breakdowns, Reflections, replies, Recaps, drafts) is never on this list. It stays on the person's devices and in their own encrypted OS backup ([ADR 0003](../adr/0003-inquiry-content-never-on-our-servers.md), [ADR 0008](../adr/0008-inquiries-travel-only-in-the-persons-own-encrypted-backups-and-exports.md)). The one exception is an exchange the person chooses to send with a Report ([ADR 0007](../adr/0007-a-report-may-carry-one-exchange-by-choice.md)).
+Inquiry content (Problems, Breakdowns, Reflections, replies, Recaps, drafts) is never on this list. It stays on the person's devices and in their own encrypted OS backup ([ADR 0003](../adr/0003-inquiry-content-never-on-our-servers.md), [ADR 0008](../adr/0008-inquiries-travel-only-in-the-persons-own-encrypted-backups-and-exports.md)). The one exception is an exchange the person chooses to send with a Report ([ADR 0007](../adr/0007-a-report-may-carry-one-exchange-by-choice.md)). During the friends test only, a friend may also share chosen Inquiries with the founder (see [Friends-test shared Inquiries](#friends-test-shared-inquiries)).
 
 Unless a line says otherwise, everything is kept in the person's region (`us` or `eu`).
 
@@ -18,7 +18,10 @@ Unless a line says otherwise, everything is kept in the person's region (`us` or
 | **Aggregate counters** (Firestore) | see [What we count](#what-we-count) | Kept as aggregates |
 | **Operational logs** (Cloud Logging, regional buckets) | only the allowlisted fields below | 30 days |
 | **Monitoring metrics** (Cloud Monitoring, **global**) | log-based counts and latencies by allowlisted log fields only, uptime-check results for `/healthz`; alerts on them reach only the founder (Google Cloud mobile app, email) as metric names and values | 24 months (Google's fixed retention) |
+| **Friends-test shared Inquiries** (the founder's encrypted machine, never our servers or the repo) | the JSON export of each Inquiry a friend chose to share, with their written consent per Inquiry to reading, judging and rewriting into evaluation cases, never training | Deleted when the friend withdraws, and at the end of the friends test. Cases the founder rewrote from them stay, holding none of the friend's words as written |
 | **Crash reports** (Sentry, US or EU org by region) | exception type, stack trace, the message for our own error classes only, app version, OS, device model, region | 30 days (Developer plan) |
+
+**Prompt version**, in every log field and counter dimension, is the first 12 hex characters of the `gateKey`. The `breakdown` result carries it to the device, which keeps it on the Inquiry.
 
 **Allowlisted log fields:** route, status, latency, outcome kind, region, call type, model id, prompt version, app version, platform. Never request or response bodies, account id, email, IP, user agent or Inquiry id, and never an upstream error body. One logger with a typed field list enforces this, with a test that fails on any other field. Cloud Run's built-in request logs (which carry IP and user agent) and the load balancer's (`http_load_balancer`, whose request logging also stays off) are excluded on the `_Default` sink, and `_Default` is routed to the regional buckets. Error Reporting is turned off (it is global).
 
@@ -36,7 +39,10 @@ Aggregate counters, no Account id, Inquiry id or content in any of them. The bac
 | Daily active Accounts | region, platform, day | Backend, a distinct count of today's meter keys, stored as a number |
 | Inquiries started (Breakdown returned) | `returning` (`first` / `within_7d` / `within_30d` / `older`, from the device's own records), region, platform, app version, day | Backend, with the bucket from the device; it arrives on the authenticated Breakdown request and is never stored with the Account |
 | Recap reached / abandoned | region, platform, app version, day | Device, a bare increment |
-| "Was this worth your time?" (yes / not sure / no) | region, platform, app version, day | Device |
+| "Was this worth your time?" (yes / not sure / no) | prompt version, region, platform, app version, day | Device |
+| "Were our questions about you and what you said?" (yes / not sure / no) | prompt version, region, platform, app version, day | Device, once per Inquiry, on the Recap's request |
+| Paths ended | ending (`done_open_question` / `done` / `rejected`), angles (`0` / `1` / `2` / `3`), source (Probe / addition), prompt version, region, platform, app version, day | Backend's turn module, on a turn that ends a Path; not on a Step-out |
+| Paths set down | left (`0` / `1` / `2` / `3+`, Paths still open when the Inquiry ended), ended by (`finish` / `expire`), prompt version, region, platform, app version, day | Device, once per Inquiry when it ends, on the Recap's or the "abandoned" request; not after a Step-out |
 | Step-out referrals | source (classifier / model / help), region | Backend's turn module for `classifier` and `model`; device, a bare increment on each Help open, for `help` |
 | Soften | region, platform, app version, day | Backend's turn module, on a result carrying `soften` |
 | Failures | outcome kind, region, call type | Backend |
@@ -59,6 +65,7 @@ Device increments go over an authenticated request, a list of up to 4 at a time,
 | **Sentry** | Crash reports as above. Its own account and settings data is always in the US | US (Iowa) or EU (Frankfurt) org |
 | **Google, Firebase Hosting** (web) | Web visitors' IP addresses, for abuse detection and usage analysis. Hosting request logs are never linked to our Cloud Logging | Global, "a few months" (Google's own retention) |
 | **Expo, beta builds only** | `EAS-Client-ID`, IP, platform, runtime version, on each update check from `development` / `preview` builds; told in the beta invite | US. Store builds have updates disabled and send nothing |
+| **Anthropic** (the evaluation judge, through the founder's `claude -p`) | Friends-test shared Inquiries, for scoring against the founder's read, with the friend's written consent naming Anthropic. Nothing a person writes in the app reaches it otherwise | Per Anthropic's terms for the founder's subscription |
 | **Apple iCloud / Google backup** | The person's encrypted Inquiries, with the key carried end-to-end encrypted (iCloud Keychain, Block Store), unreadable to Apple or Google ([ADR 0008](../adr/0008-inquiries-travel-only-in-the-persons-own-encrypted-backups-and-exports.md)) | The person's own backup |
 
 ## Not collected
