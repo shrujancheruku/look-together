@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROTOTYPE · Recap: the Relevant ask</title>
+<!--
+  PROTOTYPE, throwaway. Answers "What are the words and the position of the
+  Recap line that asks whether the questions were about the person?" (#256,
+  decided to exist in #243).
+
+  Five layouts of the two asks on one rough Recap, switchable with ?variant=
+  (A–E) or ← →, and a choice of wordings with ?w= (1–6). Toggles cover the
+  two per-region switches, a Recap after a Step-out and the evening palette.
+  The state panel shows what the device would send. Nothing is saved.
+  Open by double-clicking.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..600,100;1,9..144,300..600,100&family=Nunito:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root { --sky1:#c9dfec; --sky2:#f7efe0; --wat1:#dfe8de; --wat2:#8fb0b6; --ink:#1f2e36; --mut:#536165;
+    --glass:rgba(255,255,255,.55); --line:rgba(31,46,54,.18); --acc:#4f7a3a; --warn:#a8622a; }
+  body.evening { --sky1:#1e1a32; --sky2:#8f5d44; --wat1:#604441; --wat2:#14142a; --ink:#f4eadc; --mut:#e3d8cb;
+    --glass:rgba(24,20,44,.55); --line:rgba(255,230,200,.22); --acc:#e09a5c; --warn:#ffb47a; }
+  * { box-sizing:border-box; }
+  body { margin:0; color:var(--ink); font:16px/1.5 Nunito, system-ui, sans-serif; min-height:100vh;
+    background:linear-gradient(180deg,var(--sky1),var(--sky2) 30%,var(--wat1) 34%,var(--wat2)); background-attachment:fixed; }
+  .wrap { display:flex; gap:24px; justify-content:center; align-items:flex-start; padding:20px 16px 110px; flex-wrap:wrap; }
+  .phone { width:380px; max-width:100%; }
+  .app { font-family:Fraunces, serif; }
+  .pane { background:var(--glass); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border:1px solid var(--line);
+    border-radius:6px; clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px);
+    padding:12px 14px; margin:10px 0; }
+  .small { font-size:12px; color:var(--mut); font-family:Nunito; }
+  h1 { font:500 28px Fraunces, serif; margin:0 0 2px; }
+  h2 { font:500 18px Fraunces, serif; margin:0 0 6px; }
+  .person { font-family:Nunito; }
+  .card .probe { font-family:Fraunces; font-size:16px; }
+  .card .refl { font-family:Nunito; font-size:14px; color:var(--mut); border-top:1px dashed var(--line); margin-top:8px; padding-top:6px; }
+  .ask { font:400 18px Fraunces, serif; margin:0 0 8px; }
+  .btns { display:flex; gap:8px; }
+  .btns button, .ctl { font:600 14px Nunito; border:1px solid var(--line); background:transparent; color:var(--ink);
+    border-radius:999px; padding:6px 14px; cursor:pointer; }
+  .btns button.on { background:var(--acc); color:#fff; border-color:var(--acc); }
+  .grid { display:grid; grid-template-columns:1fr auto auto auto; gap:8px 10px; align-items:center; }
+  .grid .col { font:600 12px Nunito; color:var(--mut); text-align:center; }
+  .dot { width:22px; height:22px; border-radius:50%; border:1.5px solid var(--ink); margin:auto; cursor:pointer; background:transparent; }
+  .dot.on { background:var(--acc); border-color:var(--acc); }
+  .thanks { font:italic 400 15px Fraunces, serif; color:var(--mut); }
+  .fade { animation:fade .5s ease; } @keyframes fade { from { opacity:0 } to { opacity:1 } }
+  .boat { text-align:center; margin-top:18px; }
+  .side { width:360px; max-width:100%; font-size:14px; }
+  .side .pane { clip-path:none; border-radius:12px; }
+  .side h3 { font:700 13px Nunito; margin:0 0 6px; text-transform:uppercase; letter-spacing:.04em; color:var(--mut); }
+  .side label { display:block; margin:3px 0; }
+  .opt { display:block; width:100%; text-align:left; margin:4px 0; border-radius:10px; }
+  .opt.on { background:var(--acc); color:#fff; border-color:var(--acc); }
+  .ok { color:var(--acc); } .bad { color:var(--warn); font-weight:700; }
+  pre { font:12px/1.45 ui-monospace, Menlo, monospace; white-space:pre-wrap; margin:0; }
+  textarea { width:100%; min-height:70px; font:13px Nunito; background:transparent; color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:6px; }
+  #bar { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); z-index:10; display:flex; align-items:center; gap:10px;
+    background:#111; color:#fff; border-radius:999px; padding:8px 14px; box-shadow:0 6px 20px rgba(0,0,0,.35); font:600 14px system-ui; }
+  #bar button { background:#333; color:#fff; border:0; border-radius:999px; width:30px; height:30px; cursor:pointer; font-size:16px; }
+  #bar .lab { min-width:260px; text-align:center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="phone" id="phone"></div>
+  <div class="side" id="side"></div>
+</div>
+<div id="bar"><button id="prev" aria-label="Previous variant">←</button><span class="lab" id="lab"></span><button id="next" aria-label="Next variant">→</button></div>
+
+<script>
+const VARIANTS = {
+  A: { name: 'Pair, Relevant first', note: 'One pane at the end, after Not looked at yet. Our questions first, then the person\'s time. One thanks for both.' },
+  B: { name: 'Pair, worth first', note: 'The same pane with the order turned: the decided worth line stays where it was and the new line follows it.' },
+  C: { name: 'Apart: Relevant under the cards', note: 'The Relevant ask sits straight after the cards, while the questions are on screen. Worth stays at the end before Share.' },
+  D: { name: 'One after the other', note: 'Only one ask is ever visible. Worth first; once answered, it gives way to the Relevant ask; then the thanks. Skipping one still shows the next.' },
+  E: { name: 'Grid (the survey shape, as a foil)', note: 'Two rows under shared Yes / Not sure / No columns. Here to show what a survey looks like, so the others can be judged against it.' },
+};
+const KEYS = Object.keys(VARIANTS);
+
+const WORDINGS = [
+  'Were the questions about you and what you said?',
+  'Were our questions about you and what you said?',
+  'Were our questions about you?',
+  'Did our questions fit what you said?',
+  'Did our questions stay with what you said?',
+  'Did these questions feel like they were about you?',
+];
+const WORTH = 'Was this worth your time?';
+const CHOICES = ['Yes', 'Not sure', 'No'];
+
+// The not-therapy wording list (current-state "Copy"; distress-handling "Avoid"), plus the #243 rules for this line.
+const NOT_THERAPY = ['therapy', 'therapist', 'counsellor', 'counselor', 'diagnose', 'treatment', 'patient', 'heal', 'psychologist', 'anxiety', 'depression', 'trauma', 'mental health'];
+const ABOUT_FINDINGS = ['help', 'see something', 'new', 'learn', 'find', 'found', 'insight', 'useful'];
+
+const params = new URLSearchParams(location.search);
+const S = {
+  variant: KEYS.includes(params.get('variant')) ? params.get('variant') : 'A',
+  w: Math.min(Math.max(parseInt(params.get('w') || '1', 10), 1), WORDINGS.length),
+  worthOn: true, relevantOn: true, steppedOut: false, evening: false, thanksEach: false,
+  worth: null, relevant: null, sent: [],
+  notes: {},
+};
+
+function setUrl() {
+  const p = new URLSearchParams(location.search);
+  p.set('variant', S.variant); p.set('w', S.w);
+  history.replaceState(null, '', '?' + p.toString());
+}
+
+function answer(which, v) {
+  if (S[which] !== null) return;          // one answer, like worth: no changing it after
+  S[which] = v;
+  render();
+}
+function reset() { S.worth = null; S.relevant = null; render(); }
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const relevantText = () => WORDINGS[S.w - 1];
+const showWorth = () => S.worthOn && !S.steppedOut;
+const showRelevant = () => S.relevantOn && !S.steppedOut;
+
+function btns(which) {
+  return `<div class="btns" role="group" aria-label="${esc(which === 'worth' ? WORTH : relevantText())}">${CHOICES.map(c =>
+    `<button class="${S[which] === c ? 'on' : ''}" ${S[which] !== null ? 'disabled' : ''} onclick="answer('${which}','${c}')">${c}</button>`).join('')}</div>`;
+}
+const thanks = () => `<div class="thanks fade">Thank you for saying.</div>`;
+function askBlock(which) {
+  const q = which === 'worth' ? WORTH : relevantText();
+  const done = S[which] !== null;
+  return `<div class="ask">${esc(q)}</div>${btns(which)}${done && S.thanksEach ? thanks() : ''}`;
+}
+const allAnswered = () => (!showWorth() || S.worth !== null) && (!showRelevant() || S.relevant !== null);
+
+function pairPane(order) {
+  const parts = order.filter(k => k === 'worth' ? showWorth() : showRelevant());
+  if (!parts.length) return '';
+  return `<div class="pane">${parts.map(askBlock).join('<div style="height:14px"></div>')}${!S.thanksEach && allAnswered() ? thanks() : ''}</div>`;
+}
+function singlePane(which) {
+  if (which === 'worth' ? !showWorth() : !showRelevant()) return '';
+  return `<div class="pane">${askBlock(which)}${!S.thanksEach && S[which] !== null ? thanks() : ''}</div>`;
+}
+function stepPane() {
+  const order = ['worth', 'relevant'].filter(k => k === 'worth' ? showWorth() : showRelevant());
+  if (!order.length) return '';
+  const next = order.find(k => S[k] === null);
+  return `<div class="pane fade" aria-live="polite">${next ? askBlock(next) : thanks()}</div>`;
+}
+function gridPane() {
+  const rows = [['relevant', relevantText()], ['worth', WORTH]].filter(([k]) => k === 'worth' ? showWorth() : showRelevant());
+  if (!rows.length) return '';
+  return `<div class="pane"><div class="grid"><div></div>${CHOICES.map(c => `<div class="col">${c}</div>`).join('')}
+    ${rows.map(([k, q]) => `<div class="ask" style="font-size:16px;margin:0">${esc(q)}</div>${CHOICES.map(c =>
+      `<button class="dot ${S[k] === c ? 'on' : ''}" aria-label="${c}" ${S[k] !== null ? 'disabled' : ''} onclick="answer('${k}','${c}')"></button>`).join('')}`).join('')}
+    </div>${allAnswered() ? thanks() : ''}</div>`;
+}
+
+function recap() {
+  const v = S.variant;
+  const end = v === 'A' ? pairPane(['relevant', 'worth'])
+    : v === 'B' ? pairPane(['worth', 'relevant'])
+    : v === 'C' ? singlePane('worth')
+    : v === 'D' ? stepPane()
+    : gridPane();
+  const underCards = v === 'C' ? singlePane('relevant') : '';
+  return `
+  <div class="app">
+    <div class="small">Recap · 28 Dec</div>
+    <h1>What you looked at</h1>
+    ${S.steppedOut ? `<div class="pane">This Inquiry stopped early, to point you to people who can help. It won't carry on.</div>` : ''}
+    <div class="pane"><h2>Your Problem</h2><div class="person">My co-founder wants to raise again and I keep saying yes even though I don't want to.</div></div>
+    <div class="pane"><h2>Open Questions</h2><div>What would happen if the no came first?</div></div>
+    <h2 style="margin-top:16px">Looked at</h2>
+    <div class="pane card"><div class="probe">Saying yes keeps <b>the peace</b>.</div>
+      <div class="refl">It keeps something. Maybe just keeps me from finding out what he'd do.</div></div>
+    <div class="pane card"><div class="probe">A founder who says no <b>isn't committed</b>.</div>
+      <div class="small">Set down part-way</div>
+      <div class="refl">I don't know. That's his line, not mine.</div></div>
+    ${underCards}
+    <h2 style="margin-top:16px">Not looked at yet</h2>
+    <div class="pane"><div class="probe">You owe him <b>agreement</b> for bringing you in.</div></div>
+    ${end}
+    <div class="pane"><button class="ctl">Share</button> <span class="small">Kept on this device</span></div>
+    <div class="boat"><button class="ctl">Row home</button></div>
+  </div>`;
+}
+
+function checks() {
+  const t = relevantText(), low = t.toLowerCase();
+  const words = low.replace(/[?.,]/g, '').split(/\s+/);
+  const rows = [
+    ['Speaks as "we", never "I"', !words.includes('i') && !words.includes("i'm") && !words.includes('my')],
+    ['Not-therapy list', !NOT_THERAPY.some(w => low.includes(w))],
+    ['About our questions, not what was found', !ABOUT_FINDINGS.some(w => words.includes(w) || low.includes(w + ' '))],
+    ['Names "questions"', low.includes('question')],
+    [`Length (${words.length} words; worth line is 5)`, words.length <= 10],
+  ];
+  return rows.map(([k, ok]) => `<div class="${ok ? 'ok' : 'bad'}">${ok ? '✓' : '✗'} ${k}</div>`).join('');
+}
+
+function increments() {
+  // One device-increment request on leaving the Recap: Recap reached + worth + relevant ≤ 4 (#179, #243).
+  const pv = 'a3f09c1e72bd';   // prompt version: 12-hex gateKey prefix (#245)
+  const list = [{ counter: 'recap_reached' }];
+  if (showWorth() && S.worth) list.push({ counter: 'worth', value: S.worth, promptVersion: pv });
+  if (showRelevant() && S.relevant) list.push({ counter: 'questions_about_you', value: S.relevant, promptVersion: pv });
+  return list;
+}
+
+function side() {
+  const v = VARIANTS[S.variant];
+  return `
+  <div class="pane"><h3>Variant ${S.variant}: ${esc(v.name)}</h3><div>${esc(v.note)}</div></div>
+  <div class="pane"><h3>Relevant wording (?w=)</h3>
+    ${WORDINGS.map((w, i) => `<button class="ctl opt ${S.w === i + 1 ? 'on' : ''}" onclick="S.w=${i + 1};setUrl();render()">${i + 1}. ${esc(w)}</button>`).join('')}
+    <div style="margin-top:8px">${checks()}</div></div>
+  <div class="pane"><h3>Switches</h3>
+    <label><input type="checkbox" ${S.worthOn ? 'checked' : ''} onchange="S.worthOn=this.checked;render()"> worthQuestion on</label>
+    <label><input type="checkbox" ${S.relevantOn ? 'checked' : ''} onchange="S.relevantOn=this.checked;render()"> relevantQuestion on</label>
+    <label><input type="checkbox" ${S.steppedOut ? 'checked' : ''} onchange="S.steppedOut=this.checked;render()"> Recap after a Step-out (no asks)</label>
+    <label><input type="checkbox" ${S.thanksEach ? 'checked' : ''} onchange="S.thanksEach=this.checked;render()"> Thanks after each answer (else once)</label>
+    <label><input type="checkbox" ${S.evening ? 'checked' : ''} onchange="S.evening=this.checked;render()"> Autumn evening</label>
+    <button class="ctl" style="margin-top:6px" onclick="reset()">Clear answers</button></div>
+  <div class="pane"><h3>State</h3><pre>${esc(JSON.stringify({ variant: S.variant, w: S.w, worth: S.worth, relevant: S.relevant,
+    shown: { worth: showWorth(), relevant: showRelevant() }, deviceIncrements: increments() }, null, 2))}</pre></div>
+  <div class="pane"><h3>Notes on ${S.variant}</h3>
+    <textarea oninput="S.notes['${S.variant}']=this.value">${esc(S.notes[S.variant] || '')}</textarea>
+    <button class="ctl" style="margin-top:6px" onclick="copyNotes()">Copy my pick and notes</button> <span id="copied" class="small"></span></div>`;
+}
+
+function copyNotes() {
+  const md = [`Pick: variant ${S.variant} (${VARIANTS[S.variant].name}), wording ${S.w}: "${relevantText()}"`,
+    `Thanks: ${S.thanksEach ? 'after each answer' : 'once'}`,
+    ...Object.entries(S.notes).filter(([, n]) => n.trim()).map(([k, n]) => `- ${k}: ${n.trim()}`)].join('\n');
+  navigator.clipboard.writeText(md).then(() => { document.getElementById('copied').textContent = 'Copied'; });
+}
+
+function render() {
+  document.body.classList.toggle('evening', S.evening);
+  document.getElementById('phone').innerHTML = recap();
+  document.getElementById('side').innerHTML = side();
+  document.getElementById('lab').textContent = `${S.variant} (${VARIANTS[S.variant].name})`;
+}
+function cycle(d) { S.variant = KEYS[(KEYS.indexOf(S.variant) + d + KEYS.length) % KEYS.length]; setUrl(); render(); }
+document.getElementById('prev').onclick = () => cycle(-1);
+document.getElementById('next').onclick = () => cycle(1);
+addEventListener('keydown', e => {
+  if (e.target.closest('input, textarea, [contenteditable]')) return;
+  if (e.key === 'ArrowLeft') cycle(-1);
+  if (e.key === 'ArrowRight') cycle(1);
+});
+setUrl(); render();
+</script>
+</body>
+</html>
