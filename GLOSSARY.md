@@ -108,6 +108,18 @@ _Avoid_: Perspective-giving, thought-provoking, insightful, reframe
 How many Paths end each way, counted across everyone and never shown to the person. No single Path is a failure.
 _Avoid_: Completion rate, success rate, drop-off
 
+**Prompt version**:
+What wrote a Probe or Reply: the prompts, the model and its settings, taken together. A change to any of them is a new prompt version.
+_Avoid_: Model version, prompt revision, build
+
+**Release reading**:
+How a prompt version did with people after release, set against the prompt version before it, from the counts alone. Its verdict is worse, no difference, better or no reading.
+_Avoid_: A/B test, experiment, split test
+
+**Version comparison**:
+The before-release check of a new prompt version against the one being served, on the same cases. It advises and never stops a release.
+_Avoid_: A/B test, bake-off, benchmark, eval run
+
 ### The pixel world
 
 **Shoreline**:
